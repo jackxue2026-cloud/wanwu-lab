@@ -1,0 +1,17 @@
+{
+  "name": "wanwu-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "万物原理馆：给孩子玩的 3D 科学互动展馆（本地版）",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "open": "node server/index.js --open",
+    "test": "node --test test/server.test.js"
+  },
+  "license": "UNLICENSED"
+}

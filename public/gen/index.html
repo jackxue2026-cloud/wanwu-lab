@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pack="gen">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>发电机 · 万物原理馆</title>
+<link rel="stylesheet" href="../core/core.css">
+<style>
+/* the hand-crank generator: a school lab dynamo on an oak board, wired to a meter, three bulbs and a fan
+   LAYOUT the bench fills the screen; title + modes on top, tools left, switches bottom-left, crank bottom-right */
+.loads{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));padding:10px 12px 12px;display:grid;gap:8px}
+.lsw{display:flex;gap:6px}
+.lsw button{width:68px;height:74px;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mut);position:relative}
+.lsw button svg.i{width:30px;height:30px}
+.lsw button.on{background:color-mix(in srgb,#f2b705 24%,transparent);border-color:#d9a300;color:var(--ink)}
+.lsw button.on svg.i{fill:#f2b705;stroke:var(--ink)}
+.lsw button[data-l="3"].on svg.i{fill:none}
+.lsw button.bad{border:2px dashed var(--acc);color:var(--acc);background:none}
+.lsw button.bad svg.i{fill:none;stroke:var(--acc)}
+.lsw .sw{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.lsw button.on .sw{background:#2f9e5b}
+.acdc{display:flex;padding:3px;border-radius:999px;border:1px solid var(--line)}
+.acdc button{flex:1;height:44px;border-radius:999px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.acdc button svg{width:26px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.acdc button.on{background:var(--ink);color:var(--inv)}
+.rd{display:none;font-size:13px;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5;grid-template-columns:auto 1fr;column-gap:10px;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.rd b{color:var(--ink);font-weight:800}
+[data-mode=deep] .rd{display:grid}
+#mP{background:#f2b705}
+@media (max-width:640px){
+.loads{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:8px}
+.lsw button{flex:1;width:auto;height:62px}
+.lsw button svg.i{width:26px;height:26px}
+.drive{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 140px)}
+[data-mode=deep] .rd{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app" data-mode="play">
+<canvas id="c" aria-label="可以转动和点击的三维手摇发电机"></canvas>
+<div id="labels"></div>
+<canvas id="fx"></canvas>
+<div class="load" id="load"><div>正在把发电机搬上实验桌…<small id="lmsg">第一次打开需要几秒钟</small></div></div>
+<header class="top">
+<div><div class="ttl"><a class="rb pan home" href="../index.html" aria-label="回到万物原理馆"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a><h1>发电机</h1><button class="plc pan" id="bPl" aria-label="谁在玩，任务"><i class="dot" id="plD"></i><span id="plN"></span><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h4.5L12 6.5 13.5 2H18l-3.4 7.4A6.5 6.5 0 1 1 9.4 9.4z"/></svg><b id="plM"></b></span></button></div><p class="sub" id="sub"></p></div>
+<div class="tr">
+<div class="modes pan" role="tablist" aria-label="模式">
+<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>玩</button>
+<button data-mode="learn" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>懂</button>
+<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>深</button>
+</div>
+<button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
+</header>
+<div class="pop pan pl" id="pPl" hidden><h3>谁在玩？</h3><div class="pls" id="pls"></div><h3 id="tkN"></h3><ul class="tks" id="tks"></ul></div>
+<div class="pop pan" id="pSound" hidden><h3>谁来讲？</h3><div class="vo"><button data-v="m">云希<small>男声</small></button><button data-v="f">晓晓<small>女声</small></button></div><button class="tg" id="tgS">声音：开</button></div>
+<nav class="tools">
+<button id="bExplode" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/></svg><span>拆开</span></button>
+<button id="bMag" class="pan"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h4v9a3 3 0 0 0 6 0V3h4v9a7 7 0 0 1-14 0z"/><path d="M5 7h4M15 7h4"/></svg><span>拿走磁铁</span></button>
+<button id="bFind" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/><path d="M10 7.5v.01M10 10v2.5"/></svg><span>找一找</span></button>
+<button id="bCount" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>数一数</span></button>
+<button id="bView" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6M8 11h6"/></svg><span>近看</span></button>
+</nav>
+<section class="loads pan" aria-label="开关和电">
+<div class="lsw" id="lsw"></div>
+<div class="acdc" role="radiogroup" aria-label="交流电还是直流电"><button data-ac="1"><svg viewBox="0 0 26 14"><path d="M2 7c3-7 6-7 8 0s5 7 8 0 5-7 6-3"/></svg>交流</button><button data-ac="0"><svg viewBox="0 0 26 14"><path d="M2 4h22M2 10h5M10 10h5M18 10h6"/></svg>直流</button></div>
+</section>
+<section class="drive">
+<div class="meters pan">
+<div class="m"><svg class="i" viewBox="0 0 24 24"><path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-4a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.8L7 13.5"/></svg><div class="bar" id="bF"><i id="mF"></i></div><span class="t" id="tF">摇起来的力气</span></div>
+<div class="m"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><div class="bar"><i id="mP"></i></div><span class="t" id="tP">发出的电</span></div>
+<div class="rd" id="rd"></div>
+</div>
+<div class="dial fresh" id="dial" role="slider" aria-label="用手指转动摇把" tabindex="0">
+<span class="hint">用手指转一转</span>
+<svg viewBox="-100 -100 200 200"><circle class="dt" r="94"/><path class="da" d="M-60 -60A85 85 0 0 1 82 -20"/><path class="da" d="M82 -20l-12 -2M82 -20l4 -12"/><g id="dArm"><circle class="dr" r="30"/><rect class="dk" x="-10" y="-4" width="20" height="70" rx="10"/><circle class="dp" cy="64" r="21"/></g><circle class="dh" r="7"/></svg>
+</div>
+</section>
+<div class="card pan" id="card" hidden>
+<h2><span id="cT"></span><span class="new" id="cN" hidden></span></h2>
+<div class="cb"><button id="cSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="cX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p id="cD"></p><p class="dp2" id="cE"></p>
+</div>
+<div class="ov pan" id="count" hidden>
+<svg class="big" viewBox="-50 -50 100 100"><circle class="cr0" r="40"/><circle class="cr1" id="cProg" r="40"/><g id="cArm"><rect class="carm" x="-5" y="-3" width="10" height="36" rx="5"/></g><circle r="6" fill="var(--acc)"/></svg>
+<div><div class="cl" id="cQ"></div><div class="gs" id="cG"></div><div class="cn" id="cNum">0</div><div class="cs" id="cSub"></div></div>
+<div class="cb"><button id="cXc" aria-label="结束"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+<div class="ov pan" id="find" hidden>
+<div><div class="cl">找一找</div><div class="cn" id="fQ"></div><div class="stars" id="fS"></div></div>
+<div class="cb"><button id="fSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="fX" aria-label="结束"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+<div class="toast pan" id="toast" hidden></div>
+</div>
+<script>window.__lt=setTimeout(()=>{const m=document.getElementById('lmsg');if(m)m.textContent='加载有点慢：请检查网络，然后刷新页面'},12000)</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module" src="gen.js"></script>
+</body>
+</html>

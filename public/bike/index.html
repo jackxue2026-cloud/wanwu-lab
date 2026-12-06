@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pack="bike">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自行车 · 万物原理馆</title>
+<link rel="stylesheet" href="../core/core.css">
+<style>
+/* bicycle-only: the test road, gears, colour swatches, leaderboard */
+#app.ride{background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+#app.ride #bExplode,#app.ride #bCount,#app.ride #bFind,#app.ride .sub{display:none}
+.board{display:grid;gap:4px;margin-top:8px;min-width:220px}
+.board div{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+.board b{margin-left:auto;font-variant-numeric:tabular-nums}
+.board svg{width:20px;height:20px;fill:#f2b705}
+#mapTm{color:var(--ink);margin-right:8px;font-variant-numeric:tabular-nums}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sw button{height:56px;border-radius:16px;border:3px solid transparent;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw button.on{border-color:var(--ink)}
+.gears{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));padding:8px 14px 10px}
+.grow{display:flex;align-items:center;gap:4px}
+.gl{width:24px;font-weight:800;font-size:16px;color:var(--mut);flex:none}
+.gset{display:flex;align-items:center;gap:2px}
+.gset button{min-width:44px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;padding:0 3px}
+.gset svg{display:block;fill:var(--mut);opacity:.5;transition:opacity .2s}
+.gset button.on{background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.gset button.on svg{fill:var(--acc);opacity:1}
+.gset small{font-size:13px;color:var(--mut);line-height:1;display:none}
+[data-mode=deep] .gset small{display:block}
+.gears.nudge #gR button:nth-child(-n+3),.gears.nudge #gF button:first-child{animation:nudge .7s ease-in-out 4}
+@keyframes nudge{50%{background:color-mix(in srgb,var(--acc) 30%,transparent);transform:scale(1.1)}}
+.ends{display:flex;justify-content:space-between;padding:2px 0 0 28px;font-size:13px;color:var(--mut)}
+.ratio{display:none;margin-top:4px;font-size:15px;font-weight:700;white-space:nowrap}
+[data-mode=deep] .ratio{display:block}
+#mS{background:var(--ink)}
+.map{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(320px,30vw);padding:8px 12px 6px}
+.map svg{display:block;width:100%;height:44px;overflow:visible}
+.map .mt{font-size:13px;font-weight:700;color:var(--mut);text-align:center}
+@media (max-width:1100px){.map{top:calc(max(16px,env(safe-area-inset-top)) + 78px)}}
+@media (max-width:640px){.ratio{white-space:normal}.gears{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.gset button{min-width:40px;height:54px}
+.drive{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 160px)}.map{top:calc(max(16px,env(safe-area-inset-top)) + 128px);width:calc(100% - 24px)}}
+@media (prefers-reduced-motion:reduce){.gears.nudge button{animation:none}}
+</style>
+</head>
+<body>
+<div id="app" data-mode="play">
+<canvas id="c" aria-label="可以转动和点击的三维自行车"></canvas>
+<div id="labels"></div>
+<canvas id="fx"></canvas>
+<div class="load" id="load"><div>正在把自行车推进车间…<small id="lmsg">第一次打开需要几秒钟</small></div></div>
+<header class="top">
+<div><div class="ttl"><a class="rb pan home" href="../index.html" aria-label="回到万物原理馆"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a><h1>自行车</h1><button class="plc pan" id="bPl" aria-label="谁在玩，任务"><i class="dot" id="plD"></i><span id="plN"></span><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h4.5L12 6.5 13.5 2H18l-3.4 7.4A6.5 6.5 0 1 1 9.4 9.4z"/></svg><b id="plM"></b></span></button></div><p class="sub" id="sub"></p></div>
+<div class="tr">
+<div class="modes pan" role="tablist" aria-label="模式">
+<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>玩</button>
+<button data-mode="learn" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>懂</button>
+<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>深</button>
+</div>
+<button class="rb pan" id="bColor" aria-label="换颜色"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button>
+<button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
+</header>
+<div class="pop pan pl" id="pPl" hidden><h3>谁在玩？</h3><div class="pls" id="pls"></div><h3 id="tkN"></h3><ul class="tks" id="tks"></ul></div>
+<div class="pop pan" id="pColor" hidden><h3>给车架换个颜色</h3><div class="sw" id="sw"></div></div>
+<div class="pop pan" id="pSound" hidden><h3>谁来讲？</h3><div class="vo"><button data-v="m">云希<small>男声</small></button><button data-v="f">晓晓<small>女声</small></button></div><button class="tg" id="tgS">声音：开</button></div>
+<nav class="tools">
+<button id="bExplode" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/></svg><span>拆开</span></button>
+<button id="bRide" class="pan"><svg class="i" viewBox="0 0 24 24"><path d="M2 18c3-1 5-6 8-6s4 4 7 4 3-3 5-3"/><path d="M17 4v6M17 4l4 1.5L17 7"/></svg><span>骑上路</span></button>
+<button id="bFind" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/><path d="M10 7.5v.01M10 10v2.5"/></svg><span>找一找</span></button>
+<button id="bCount" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>数一数</span></button>
+<button id="bView" class="pan"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M11 8v6M8 11h6"/></svg><span>近看</span></button>
+</nav>
+<section class="gears pan" aria-label="换挡">
+<div class="grow"><span class="gl">前</span><div class="gset" id="gF"></div></div>
+<div class="grow"><span class="gl">后</span><div class="gset" id="gR"></div></div>
+<div class="ends"><span>← 轻松</span><span>快 →</span></div>
+<div class="ratio" id="ratio"></div>
+</section>
+<section class="drive">
+<div class="meters pan">
+<div class="m"><svg class="i" viewBox="0 0 24 24"><path d="M13 3l-2 7 4 3-2 8M11 10 7 12l-2 5M15 13l4 2"/></svg><div class="bar" id="bF"><i id="mF"></i></div><span class="t" id="tF">踩起来的力气</span></div>
+<div class="m"><svg class="i" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/></svg><div class="bar"><i id="mS"></i></div><span class="t" id="tS">速度</span></div>
+</div>
+<div class="dial fresh" id="dial" role="slider" aria-label="用手指转动脚踏" tabindex="0">
+<span class="hint">用手指转一转</span>
+<svg viewBox="-100 -100 200 200"><circle class="dt" r="94"/><path class="da" d="M-60 -60A85 85 0 0 1 82 -20"/><path class="da" d="M82 -20l-12 -2M82 -20l4 -12"/><g id="dArm"><circle class="dr" r="30"/><rect class="dk" x="-10" y="-4" width="20" height="70" rx="10"/><circle class="dp" cy="64" r="21"/></g><circle class="dh" r="7"/></svg>
+</div>
+</section>
+<div class="card pan" id="card" hidden>
+<h2><span id="cT"></span><span class="new" id="cN" hidden></span></h2>
+<div class="cb"><button id="cSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="cX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p id="cD"></p><p class="dp2" id="cE"></p>
+</div>
+<div class="ov pan" id="count" hidden>
+<svg class="big" viewBox="-50 -50 100 100"><circle class="cr0" r="40"/><circle class="cr1" id="cProg" r="40"/><g id="cArm"><rect class="carm" x="-5" y="-3" width="10" height="36" rx="5"/></g><circle r="6" fill="var(--acc)"/></svg>
+<div><div class="cl" id="cQ">脚踏转 1 圈，后轮转几圈？</div><div class="gs" id="cG"></div><div class="cn" id="cNum">0</div><div class="cs" id="cSub"></div></div>
+<div class="cb"><button id="cXc" aria-label="结束"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+<div class="ov pan" id="find" hidden>
+<div><div class="cl">找一找</div><div class="cn" id="fQ"></div><div class="stars" id="fS"></div></div>
+<div class="cb"><button id="fSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="fX" aria-label="结束"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
+<div class="map pan" id="map" hidden><svg id="mapS" viewBox="0 0 300 44" preserveAspectRatio="none"></svg><div class="mt"><b id="mapTm"></b><span id="mapT"></span></div></div>
+<div class="ov pan" id="done" hidden>
+<div><div class="cn" id="dT">到终点啦！</div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dAgain">再骑一次</button><button id="dSwap">换人骑</button><button id="dHome">回车间</button></div></div>
+</div>
+<div class="toast pan" id="toast" hidden></div>
+</div>
+<script>window.__lt=setTimeout(()=>{const m=document.getElementById('lmsg');if(m)m.textContent='加载有点慢：请检查网络，然后刷新页面'},12000)</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {$,$$,TAU,clamp,mod,ease,esc,CNN,PCOL,ICON,store as cstore,profile,B,mk,onAudio,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh} from '../core/core.js';
+{
+const root=document.documentElement, app=$('#app');
+const P=0.0127, pr=n=>P/(2*Math.sin(Math.PI/n));
+const RW=0.343, RX=-0.41, FX=0.645, BY=0.27, WC=TAU*RW;
+const FR=[30,46], RR=[28,24,20,17,15,13,11];
+const FZ=[0.044,0.053], RZ=RR.map((_,i)=>0.026+i*0.005), RJ=pr(11), LC=0.075, TH0=-1.3, TH1=0.8;
+const v=(x,y,z=0)=>new THREE.Vector3(x,y,z), Y=v(0,1,0), Z=v(0,0,1);
+const stp=t=>v(-0.284*t,BY+0.959*t), htp=t=>v(0.49-0.309*t,0.665+0.951*t);
+const lerpA=(a,f)=>{const i=Math.min(Math.floor(f),a.length-1),t=f-i;return a[i]*(1-t)+a[Math.min(i+1,a.length-1)]*t};
+const store=cstore('bike.');
+// the test road
+const MASS=40,MI=20,G=9.8,CRR=0.012,KD=0.12,TMAX=40,PMAX=160,X0=3,XEND=112,XMAP=120,HMAX=3.9;
+const HILLS=[[14,12,1.0],[34,10,-1.0],[52,10,1.3],[59,10,1.3],[66,10,1.3],[80,22,-3.9]],CRESTS=[26,76],DESC=[34,80];
+const S3=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}, hgt=x=>HILLS.reduce((s,[a,l,r])=>s+r*S3((x-a)/l),0);
+
+/* ---------- words ---------- */
+const INFO={
+frame:['车架','车架是自行车的骨架，其他零件都装在它上面。它由前后两个三角形组成，三角形不容易变形，所以特别结实。','这种“菱形车架”从 1890 年前后一直用到今天。管子是空心的：又轻，又不容易被压弯。'],
+fork:['前叉','前叉像两只手，从两边夹住前轮。转动车把时，前叉带着前轮一起转，自行车就拐弯了。','前叉下端往前弯出一点，和倾斜的车头配合，让自行车骑起来更稳，更容易走直线。'],
+bar:['车把','双手握在这里。往左转，车就往左拐；往右转，车就往右拐。上面还有一个车铃，点一下试试！','车把通过把立固定在前叉的转向管上，转向管装在车头管里的轴承中，所以转起来很顺滑。'],
+seat:['车座','坐在这里。座杆可以往上拉、往下压，每个人都能调到合适的高度。','合适的高度：脚踏转到最低点时，腿差不多伸直，膝盖只微微弯一点。'],
+fwheel:['前轮','轮子转一圈，自行车就往前走一段路，正好是轮胎一圈那么长。','这个轮子直径约 69 厘米，转一圈大约前进 2.15 米。轮胎里充满空气，像气垫一样吸收颠簸。'],
+rwheel:['后轮','后轮被链条带着转，它推着自行车往前走。中间那些细细的钢丝叫辐条。','32 根辐条都被拉得紧紧的，车和人的重量其实是“挂”在上面的辐条上。辐条斜着交叉，才能把踩踏的力传到轮圈。黄色反光片晚上能被车灯照亮。'],
+crank:['牙盘和曲柄','脚一踩，曲柄就带着前面的大齿轮，也就是牙盘，一起转。牙盘再拉着链条走。','大盘 46 齿，小盘 30 齿。曲柄长 17 厘米，像一根杠杆，把腿往下踩的力变成转动的力。'],
+pedals:['脚踏','脚踩的地方。不管曲柄转到哪里，脚踏都会自己保持平平的。','脚踏里有轴承，能绕着曲柄末端自由转动，所以脚底始终是平的。'],
+chain:['链条','链条把你脚上的力气，从前面的牙盘一路送到后面的飞轮。它是由很多小链节连成的一个圈。','这条链条一共 {N} 节，每节 12.7 毫米，也就是半英寸。链节里的小滚子在齿缝里滚进滚出，摩擦很小，九成以上的力气都能传过去。'],
+cassette:['飞轮','后轮上一叠大大小小的齿轮。链条挂在小齿轮上跑得快，但踩着费力；挂在大齿轮上踩着轻松，适合爬坡。','7 片齿轮，从 11 齿到 28 齿。里面有小棘爪，只能往前推、不能往后推，所以不踩的时候后轮还能继续转，还会“咔咔咔”地响。'],
+rd:['后拨','换挡的时候，后拨把链条推到旁边的齿轮上。下面的两个小轮子会一直把链条绷紧。','上面的导轮把链条对准齿轮；下面的张力轮靠弹簧往后拉，把多出来的链条收起来。所以大齿轮、小齿轮都能用同一条链条。'],
+fd:['前拨','它把链条在牙盘的大盘和小盘之间推来推去。','前拨的两片导链板夹在链条两边。往外推，链条就爬上大盘；往里推，链条就落到小盘。']};
+const T={
+modeplay:'玩模式：随便玩吧！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'深模式：看看齿数、传动比和速度。',
+up:'换到更快的档：每踩一圈跑得更远，但脚上更费力。',down:'换到更轻松的档：脚上不费力，适合爬坡，但每踩一圈跑得近一些。',
+boomLearn:'点一点任何一个零件，我来告诉你它是做什么的。',boomPlay:'点一点零件，把它装回去。',built:'装好啦！',
+cStart:'只踩一圈，看着黄色反光片，数一数后轮转几圈。',cMore:'换个齿轮，再数一次吧。',
+rplay:'出发啦！转动脚踏，往前骑！',rlearn:'出发啦！转动脚踏往前骑。遇到上坡骑不动，就换个轻松的档。',rdeep:'出发！注意看力气条：坡越陡、档越重，需要的力气就越大。',
+stuck:'太重啦，踩不动！换到左边轻松的档试试。',stuckDeep:'坡太陡了，需要的力气超过了你的力气。换一个传动比更小的档。',
+climbed:'爬上来啦！',dplay:'下坡啦，不用踩也会跑！',dlearn:'下坡啦！不用踩，车自己会跑。听，飞轮在咔咔响。',finish:'到终点啦！你真棒！',
+fWrong:'不是它哦，再找找看。',fDone:'全都找到啦！你真厉害！',all:'十二个零件，你全都认识啦！',
+guessQ:'猜一猜：脚踏转一圈，后轮会转几圈？',calcQ:'算一算：脚踏转一圈，后轮会转几圈？',gRight:'猜对啦！',gNear:'很接近！',gOff:'没想到吧？原来是这样。',cRight:'算对啦！',cWrong:'没算对，再看看齿数。',
+record:'新纪录！你比上次更快了！',allTasks:'所有任务都完成啦！你是自行车高手！'};
+const TASKS=[['finish','骑到终点'],['climb','爬上大坡'],['shift2','最多换两次挡，骑到终点'],['nored','力气条一直不变红，骑到终点'],['fast','25 秒内骑到终点'],['speed','下坡超过每小时 40 公里'],['guess','数一数：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 12 个零件']];
+const {MEDAL,CROWN,STAR}=ICON;
+const SUB={play:'随便玩：转脚踏、拆开、骑上路 · 适合 4 岁左右',learn:'有讲解：点零件，听它是做什么的 · 适合 6 岁左右',deep:'看原理：齿数、传动比和力气 · 大孩子和家长'};
+const COLORS=[['红色','#d5372a'],['蓝色','#2463d8'],['黄色','#f0b414'],['绿色','#2f9e5b'],['粉色','#e8679f'],['黑色','#2b2d31']];
+const VOICES={m:['云希','你好，我是云希，我来给你讲自行车。'],f:['晓晓','你好，我是晓晓，我来给你讲自行车。']};
+const fPrompt=n=>`${n}在哪里？点一点它。`, fRight=n=>`对啦，这就是${n}！`, colorLine=c=>`换成${c}啦！`;
+const cnTxt=(r,zh)=>{const n=Math.floor(r),f=r-n,s=zh?'':' ',q=x=>(zh?CNN[x]:x)+s+'圈';return f<0.12?'差不多'+s+q(n):f<0.4?q(n)+'多一点':f<0.62?q(n)+'半':f<0.9?'快'+s+q(n+1)+'了':'差不多'+s+q(n+1)};
+const resLine=r=>`踩一圈，后轮转了${cnTxt(r,true)}！`;
+
+/* ---------- renderer & scene ---------- */
+const cv=$('#c');
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('#load').firstElementChild.textContent='这台设备暂时不支持三维画面';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.9;
+const cam=new THREE.PerspectiveCamera(30,1,0.05,200);
+const ctl=new OrbitControls(cam,cv);
+Object.assign(ctl,{enableDamping:true,dampingFactor:0.08,enablePan:false,minDistance:0.45,maxDistance:9,maxPolarAngle:1.5,minPolarAngle:0.15,rotateSpeed:0.7});
+const sun=new THREE.DirectionalLight(0xffffff,2.1),SUN=v(1.1,3.4,1.7);sun.position.copy(SUN);sun.target.position.set(0.1,0,0);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.9,right:1.9,top:1.9,bottom:-1.9,near:0.5,far:9});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.015;
+scene.add(sun,sun.target,new THREE.AmbientLight(0xffffff,0.25));
+const shMat=new THREE.ShadowMaterial({opacity:0.22});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2),shMat);ground.receiveShadow=true;scene.add(ground);
+const gridU={uCol:{value:new THREE.Color()},uA:{value:0.1},uOff:{value:0},uMin:{value:1}};
+const grid=new THREE.Mesh(new THREE.PlaneGeometry(12,12).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:gridU,transparent:true,depthWrite:false,
+vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+fragmentShader:'uniform vec3 uCol;uniform float uA,uOff,uMin;varying vec3 vW;float ln(float x,float w){float f=abs(fract(x-.5)-.5);float d=fwidth(x);return 1.-smoothstep(w*d,(w+1.)*d,f);}void main(){vec2 p=vec2(vW.x+uOff,vW.z);float M=max(ln(p.x*2.,1.),ln(p.y*2.,1.));float m=max(ln(p.x*10.,.5),ln(p.y*10.,.5));float fd=1.-smoothstep(.5,2.8,length(vW.xz-vec2(.1,0.)));gl_FragColor=vec4(uCol,(M*.7+m*.28*uMin)*fd*uA);}'}));
+grid.position.y=0.0005;scene.add(grid);
+const bike=new THREE.Group();scene.add(bike);
+
+/* ---------- materials & helpers ---------- */
+const M={
+paint:new THREE.MeshPhysicalMaterial({color:0xd5372a,metalness:0.3,roughness:0.34,clearcoat:1,clearcoatRoughness:0.06}),
+alloy:new THREE.MeshStandardMaterial({color:0xd8dbe0,metalness:1,roughness:0.27}),
+steel:new THREE.MeshStandardMaterial({color:0xb4b8be,metalness:1,roughness:0.33}),
+plate:new THREE.MeshStandardMaterial({color:0x6c7178,metalness:1,roughness:0.42}),
+dark:new THREE.MeshStandardMaterial({color:0x2b2e33,metalness:0.55,roughness:0.42}),
+rubber:new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:0.9}),
+saddle:new THREE.MeshStandardMaterial({color:0x232427,roughness:0.55}),
+spoke:new THREE.MeshStandardMaterial({color:0xe4e6ea,metalness:1,roughness:0.2}),
+amber:new THREE.MeshStandardMaterial({color:0xff9d1c,emissive:0xff7a00,emissiveIntensity:0.25,roughness:0.3})};
+M.rim=M.alloy.clone();M.rim.side=THREE.DoubleSide;
+const mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);if(p)o.position.copy(p);return o};
+function tube(a,b,r1,r2,mat,seg=20){const d=b.clone().sub(a),L=d.length();const o=mesh(new THREE.CylinderGeometry(r2??r1,r1,L,seg),mat||M.paint);o.position.copy(a).addScaledVector(d,0.5);o.quaternion.setFromUnitVectors(Y,d.normalize());return o}
+const unitCyl=new THREE.CylinderGeometry(1,1,1,14);
+function link(o,a,b,r){const d=b.clone().sub(a),L=d.length();o.position.copy(a).addScaledVector(d,0.5);o.quaternion.setFromUnitVectors(Y,d.divideScalar(L||1));o.scale.set(r,L,r)}
+const zcyl=(r,h,mat,seg=32)=>mesh(new THREE.CylinderGeometry(r,r,h,seg).rotateX(Math.PI/2),mat);
+function gearShape(N,rp,o={}){
+const sh=new THREE.Shape(),rv=rp-(o.dv??0.0036),rt=rp+(o.dt??0.0034),K=10;
+for(let k=0;k<N;k++)for(let j=0;j<K;j++){const u=j/K,a=(k+u)*TAU/N,d=Math.abs(u-0.5)*2;
+const h=d>0.55?0.35*((1-d)/0.45)**2:d>0.18?0.35+0.6*(0.55-d)/0.37:1-0.05*(d/0.18)**2,r=rv+(rt-rv)*h;
+(k||j)?sh.lineTo(r*Math.cos(a),r*Math.sin(a)):sh.moveTo(r*Math.cos(a),r*Math.sin(a))}
+sh.closePath();
+if(o.hole){const p=new THREE.Path();p.absarc(0,0,o.hole,0,TAU,true);sh.holes.push(p)}
+if(o.arms){const n=o.arms,w=o.w/2,dO=Math.asin(w/o.ro),dI=Math.asin(w/o.ri);for(let k=0;k<n;k++){const a1=Math.PI/2+k*TAU/n,a2=a1+TAU/n,p=new THREE.Path();p.absarc(0,0,o.ro,a1+dO,a2-dO,false);p.absarc(0,0,o.ri,a2-dI,a1+dI,true);p.closePath();sh.holes.push(p)}}
+if(o.dots){for(let k=0;k<o.dots.n;k++){const a=k*TAU/o.dots.n,p=new THREE.Path();p.absarc(o.dots.r*Math.cos(a),o.dots.r*Math.sin(a),o.dots.s,0,TAU,true);sh.holes.push(p)}}
+return sh}
+function gearGeo(N,t,o){const g=new THREE.ExtrudeGeometry(gearShape(N,pr(N),o),{depth:t,bevelEnabled:true,bevelThickness:0.0003,bevelSize:0.0003,bevelSegments:1,curveSegments:28});g.translate(0,0,-t/2);return g}
+
+/* ---------- parts ---------- */
+const parts=[],pick=[];
+function addPart(p){for(const{o}of p.objs)o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.part=p}});p.e=0;p.delay=0;p.home=true;p.i=parts.length;parts.push(p);return p}
+function part(id,objs,anchor){const p={id,objs:objs.map(([o,off])=>({o,base:o.position.clone(),off:v(...off)}))};
+for(const{o}of p.objs){bike.add(o);pick.push(o)}addPart(p);p.anchor=new THREE.Object3D();p.anchor.position.copy(anchor);p.objs[0].o.add(p.anchor);return p}
+
+// frame
+const fr=new THREE.Group();
+fr.add(tube(stp(0),stp(0.5),0.0145),tube(stp(0.47),htp(0.12),0.0155),tube(v(0,BY),htp(0.025),0.019),tube(htp(-0.012),htp(0.152),0.0195),
+mesh(new THREE.SphereGeometry(0.017,20,14),M.paint,stp(0.47)),tube(v(0,BY,-0.036),v(0,BY,0.036),0.021),tube(stp(0.485),stp(0.515),0.018,0.018,M.alloy));
+for(const s of[-1,1]){fr.add(tube(v(-0.015,BY-0.002,0.022*s),v(RX,RW,0.062*s),0.0095,0.0065),tube(v(stp(0.455).x,stp(0.455).y,0.016*s),v(RX+0.008,RW+0.012,0.062*s),0.0075,0.006),
+mesh(new RoundedBoxGeometry(0.032,0.034,0.005,2,0.002),M.paint,v(RX,RW,0.064*s)))}
+const hang=mesh(new RoundedBoxGeometry(0.014,0.04,0.005,2,0.002),M.dark,v(RX-0.006,RW-0.022,0.069));hang.rotation.z=0.25;fr.add(hang);
+for(const t of[-0.02,0.16])fr.add(tube(htp(t),htp(t+0.012),0.0215,0.0215,M.dark));
+part('frame',[[fr,[0,0,0]]],v(0.16,0.76,0));
+
+// fork
+const fk=new THREE.Group(),cr=htp(-0.03),ctl0=htp(-0.2787);
+for(const s of[-1,1]){const c=new THREE.QuadraticBezierCurve3(v(cr.x,cr.y,0.042*s),v(ctl0.x,ctl0.y,0.05*s),v(FX,RW,0.05*s));fk.add(mesh(new THREE.TubeGeometry(c,24,0.0105,12),M.paint),mesh(new RoundedBoxGeometry(0.022,0.026,0.005,2,0.002),M.paint,v(FX,RW,0.053*s)))}
+const crown=mesh(new RoundedBoxGeometry(0.04,0.026,0.115,3,0.008),M.paint,cr);crown.rotation.z=0.314;fk.add(crown,tube(htp(-0.03),htp(0.2),0.0128,0.0128,M.dark));
+part('fork',[[fk,[0.05,-0.16,0]]],v(0.585,0.48,0.06));
+
+// handlebar
+const br=new THREE.Group(),s0=htp(0.17),s1=v(s0.x+0.1,s0.y+0.015);
+br.add(tube(htp(0.152),htp(0.172),0.0165,0.0165,M.dark),tube(htp(0.155),htp(0.198),0.0185,0.0185,M.alloy),tube(htp(0.176),s1,0.0135,0.0135,M.alloy),mesh(new THREE.SphereGeometry(0.0165,16,12),M.alloy,s1));
+const bc=new THREE.CatmullRomCurve3([v(s1.x-0.032,s1.y+0.01,-0.31),v(s1.x-0.006,s1.y+0.005,-0.16),v(s1.x,s1.y,0),v(s1.x-0.006,s1.y+0.005,0.16),v(s1.x-0.032,s1.y+0.01,0.31)]);
+br.add(mesh(new THREE.TubeGeometry(bc,40,0.011,12),M.alloy));
+for(const s of[-1,1])br.add(tube(v(s1.x-0.022,s1.y+0.009,0.19*s),v(s1.x-0.033,s1.y+0.01,0.315*s),0.016,0.016,M.rubber),mesh(new RoundedBoxGeometry(0.03,0.02,0.022,2,0.006),M.dark,v(s1.x+0.004,s1.y+0.002,0.165*s)),tube(v(s1.x+0.016,s1.y-0.004,0.17*s),v(s1.x+0.038,s1.y-0.012,0.285*s),0.0045,0.0038,M.alloy));
+const bell=mesh(new THREE.SphereGeometry(0.021,28,12,0,TAU,0,Math.PI/2),M.alloy,v(s1.x-0.004,s1.y+0.014,-0.085));bell.userData.bell=true;br.add(bell,mesh(new THREE.CylinderGeometry(0.004,0.004,0.016,10),M.dark,v(s1.x-0.004,s1.y+0.035,-0.085)));
+part('bar',[[br,[0.06,0.2,0]]],v(s1.x-0.02,s1.y+0.04,0.26));
+
+// saddle
+const st=new THREE.Group(),sp=stp(0.69);
+st.add(tube(stp(0.38),sp,0.0135,0.0135,M.alloy),mesh(new RoundedBoxGeometry(0.04,0.018,0.03,2,0.005),M.dark,v(sp.x,sp.y+0.006)));
+const ss=new THREE.Shape();ss.moveTo(-0.11,0);ss.bezierCurveTo(-0.118,0.078,-0.03,0.08,0.02,0.035);ss.bezierCurveTo(0.07,0.02,0.15,0.024,0.165,0);ss.bezierCurveTo(0.15,-0.024,0.07,-0.02,0.02,-0.035);ss.bezierCurveTo(-0.03,-0.08,-0.118,-0.078,-0.11,0);
+st.add(mesh(new THREE.ExtrudeGeometry(ss,{depth:0.016,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.011,bevelSegments:5,curveSegments:24}).rotateX(Math.PI/2),M.saddle,v(sp.x+0.015,sp.y+0.05)));
+for(const s of[-1,1])st.add(tube(v(sp.x-0.07,sp.y+0.014,0.022*s),v(sp.x+0.1,sp.y+0.014,0.012*s),0.0035,0.0035,M.steel));
+part('seat',[[st,[-0.07,0.22,0]]],v(sp.x+0.03,sp.y+0.08,0));
+
+// wheels
+function wheel(rear){
+const g=new THREE.Group(),rot=new THREE.Group();g.add(rot);
+rot.add(mesh(new THREE.TorusGeometry(0.325,0.018,18,120),M.rubber));
+rot.add(mesh(new THREE.LatheGeometry([[0.3085,-0.0095],[0.3095,-0.011],[0.2995,-0.0115],[0.2885,-0.007],[0.2865,0],[0.2885,0.007],[0.2995,0.0115],[0.3095,0.011],[0.3085,0.0095]].map(([r,z])=>new THREE.Vector2(r,z)),110).rotateX(Math.PI/2),M.rim));
+const zl=-0.032,zr=rear?0.019:0.032,hl=rear?0.13:0.1;
+rot.add(zcyl(0.016,hl-0.02,M.alloy),zcyl(0.029,0.0035,M.alloy).translateZ(zl),zcyl(0.029,0.0035,M.alloy).translateZ(zr),zcyl(0.005,hl+0.012,M.steel));
+const sp=[];for(let i=0;i<32;i++){const side=i%2,dir=(i>>1)%2?1:-1,ar=i*TAU/32,ah=ar+dir*1.178,zf=side?zr:zl;
+const a=v(0.0275*Math.cos(ah),0.0275*Math.sin(ah),zf),b=v(0.2875*Math.cos(ar),0.2875*Math.sin(ar),side?0.002:-0.002),d=b.clone().sub(a),L=d.length();
+sp.push(new THREE.CylinderGeometry(0.00105,0.00105,L,5,1,true).applyMatrix4(new THREE.Matrix4().compose(a.clone().addScaledVector(d,0.5),new THREE.Quaternion().setFromUnitVectors(Y,d.normalize()),v(1,1,1))))}
+rot.add(mesh(mergeGeometries(sp),M.spoke));
+const rf=mesh(new RoundedBoxGeometry(0.022,0.06,0.009,2,0.004),M.amber,v(0.012,0.19,rear?0.012:0.0));rot.add(rf);
+rot.add(mesh(new THREE.CylinderGeometry(0.003,0.003,0.03,8),M.steel,v(0,-0.3,0)));
+g.position.set(rear?RX:FX,RW,0);return {g,rot,rf}}
+const FW=wheel(false),BW=wheel(true);
+part('fwheel',[[FW.g,[0.4,0,0.06]]],v(0,0.35,0));
+part('rwheel',[[BW.g,[-0.46,0,-0.04]]],v(0,0.35,0));
+
+// cassette
+const cs=new THREE.Group(),csR=new THREE.Group(),csA=new THREE.Group();cs.add(csR);csR.add(csA);cs.position.set(RX,RW,0);
+RR.forEach((n,i)=>{const rr=pr(n),o={hole:0.0175};if(n>=20){const r0=0.0175,r1=rr-0.0045;o.dots={n:6,r:(r0+r1)/2,s:Math.min(0.0058,(r1-r0)/2-0.0018)}}
+const m=mesh(gearGeo(n,0.0018,o),M.steel);m.position.z=RZ[i];csA.add(m)});
+csR.add(zcyl(0.0178,0.036,M.dark).translateZ(0.042),zcyl(0.014,0.004,M.alloy).translateZ(0.06));
+part('cassette',[[cs,[-0.46,0,0.27]]],v(0,0.065,0.05));
+
+// crankset + pedals
+const ck=new THREE.Group(),ckR=new THREE.Group(),rgB=new THREE.Group(),rgS=new THREE.Group();ck.add(ckR);ckR.add(rgB,rgS);ck.position.set(0,BY,0);
+const big=mesh(gearGeo(46,0.0024,{hole:0.011,arms:5,ro:pr(46)-0.016,ri:0.033,w:0.014}),M.alloy);big.position.z=FZ[1];rgB.add(big);
+for(let k=0;k<5;k++){const a=Math.PI/2+k*TAU/5;const b=zcyl(0.0042,0.012,M.steel,16);b.position.set(0.0525*Math.cos(a),0.0525*Math.sin(a),0.0485);rgB.add(b)}
+const sml=mesh(gearGeo(30,0.0024,{hole:pr(30)-0.0135}),M.dark);sml.position.z=FZ[0];rgS.add(sml);
+const armS=new THREE.Shape();armS.absarc(0,0,0.02,0,Math.PI,false);armS.lineTo(-0.012,-0.17);armS.absarc(0,-0.17,0.012,Math.PI,TAU,false);armS.lineTo(0.02,0);
+const armG=new THREE.ExtrudeGeometry(armS,{depth:0.008,bevelEnabled:true,bevelThickness:0.003,bevelSize:0.003,bevelSegments:3,curveSegments:20});armG.translate(0,0,-0.004);
+const armL=mesh(armG,M.alloy,v(0,0,-0.066));armL.rotation.z=Math.PI;
+ckR.add(mesh(armG,M.alloy,v(0,0,0.066)),armL,zcyl(0.012,0.14,M.steel));
+part('crank',[[ck,[0.05,-0.03,0.36]]],v(0,0.11,0.07));
+function pedal(s){const g=new THREE.Group();g.position.set(0,-0.17*s,0.072*s);
+g.add(zcyl(0.006,0.05,M.steel).translateZ(0.025*s),mesh(new RoundedBoxGeometry(0.095,0.021,0.072,3,0.006),M.dark,v(0,0,0.048*s)));
+for(const x of[-1,1])g.add(mesh(new RoundedBoxGeometry(0.006,0.024,0.068,2,0.002),M.alloy,v(0.043*x,0,0.048*s)));return g}
+const pdR=pedal(1),pdL=pedal(-1);ckR.add(pdR,pdL);
+const pedalsPart=addPart({id:'pedals',objs:[{o:pdR,base:pdR.position.clone(),off:v(0,0,0.1)},{o:pdL,base:pdL.position.clone(),off:v(0,0,-0.1)}]});
+pedalsPart.anchor=new THREE.Object3D();pedalsPart.anchor.position.set(0,0.02,0.05);pdR.add(pedalsPart.anchor);
+
+// chain
+const ch=new THREE.Group();
+const plateS=(()=>{const h=0.0046,w=0.0034,p=P/2,s=new THREE.Shape();s.moveTo(-p,-h);s.quadraticCurveTo(0,-w,p,-h);s.absarc(p,0,h,-Math.PI/2,Math.PI/2,false);s.quadraticCurveTo(0,w,-p,h);s.absarc(-p,0,h,Math.PI/2,Math.PI*1.5,false);return s})();
+const plateG=new THREE.ExtrudeGeometry(plateS,{depth:0.0009,bevelEnabled:false,curveSegments:8});plateG.translate(0,0,-0.00045);
+function tng(a,b){const dx=b.c[0]-a.c[0],dy=b.c[1]-a.c[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,r1=a.s*a.r,r2=b.s*b.r,c=(r1-r2)/L,s=Math.sqrt(Math.max(0,1-c*c)),nx=ux*c-uy*s,ny=uy*c+ux*s;
+return{p1:[a.c[0]+r1*nx,a.c[1]+r1*ny],p2:[b.c[0]+r2*nx,b.c[1]+r2*ny]}}
+function arc(c,pi,po,z){const a0=Math.atan2(pi[1]-c.c[1],pi[0]-c.c[0]),a1=Math.atan2(po[1]-c.c[1],po[0]-c.c[0]);return{arc:true,c,a0,z,len:c.r*(c.s>0?mod(a0-a1,TAU):mod(a1-a0,TAU))}}
+function line(p,q,z0,z1){return{p,q,z0,z1,len:Math.hypot(q[0]-p[0],q[1]-p[1])}}
+function path(rA,rB,th,zA,zB){const J=[RX+0.006,RW-(rB+RJ+0.008)],Tp=[J[0]+LC*Math.sin(th),J[1]-LC*Math.cos(th)];
+const A={c:[0,BY],r:rA,s:1},B={c:[RX,RW],r:rB,s:1},Jc={c:J,r:RJ,s:-1},Tc={c:Tp,r:RJ,s:1};
+const at=tng(A,Tc),tj=tng(Tc,Jc),jb=tng(Jc,B),ba=tng(B,A);
+const segs=[arc(A,ba.p2,at.p1,zA),line(at.p1,at.p2,zA,zB),arc(Tc,at.p2,tj.p1,zB),line(tj.p1,tj.p2,zB,zB),arc(Jc,tj.p2,jb.p1,zB),line(jb.p1,jb.p2,zB,zB),arc(B,jb.p2,ba.p1,zB),line(ba.p1,ba.p2,zB,zA)];
+return{segs,L:segs.reduce((s,g)=>s+g.len,0),J,T:Tp}}
+const lenFor=(rA,rB,th)=>path(rA,rB,th,0,0).L;
+function at(pa,s,o){let i=0;for(const g of pa.segs){if(s<=g.len||i===7){if(g.arc){const a=g.a0-g.c.s*s/g.c.r;o[0]=g.c.c[0]+g.c.r*Math.cos(a);o[1]=g.c.c[1]+g.c.r*Math.sin(a);o[2]=g.z}else{const t=g.len?s/g.len:0;o[0]=g.p[0]+(g.q[0]-g.p[0])*t;o[1]=g.p[1]+(g.q[1]-g.p[1])*t;o[2]=g.z0+(g.z1-g.z0)*t}o[3]=i;return o}s-=g.len;i++}return o}
+const NL=(()=>{const n=Math.round(lenFor(pr(46),pr(28),TH1)/P);return n+n%2})(),LT=NL*P;
+function solve(rA,rB){let a=TH0,b=TH1;if(lenFor(rA,rB,b)>LT)return b;if(lenFor(rA,rB,a)<LT)return a;for(let i=0;i<26;i++){const m=(a+b)/2;lenFor(rA,rB,m)>LT?a=m:b=m}return(a+b)/2}
+const rol=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0037,0.0037,0.0084,12).rotateX(Math.PI/2),M.dark,NL);
+const plIn=new THREE.InstancedMesh(plateG,M.plate,NL),plOut=new THREE.InstancedMesh(plateG,M.steel,NL);
+[rol,plIn,plOut].forEach(m=>{m.frustumCulled=false;ch.add(m)});
+part('chain',[[ch,[0,0.3,0.17]]],v(-0.2,0.405,0.05));
+INFO.chain[2]=INFO.chain[2].replace('{N}',NL);
+
+// rear derailleur
+const rd=new THREE.Group(),cage=new THREE.Group(),pJ=new THREE.Group(),pT=new THREE.Group();
+const pulG=gearGeo(11,0.0028,{hole:0.0035});
+pJ.add(mesh(pulG,M.dark),zcyl(0.007,0.012,M.alloy));pT.add(mesh(pulG,M.dark),zcyl(0.007,0.012,M.alloy));pT.position.y=-LC;
+const cgS=new THREE.Shape();cgS.absarc(0,0,0.017,0,Math.PI,false);cgS.absarc(0,-LC,0.017,Math.PI,TAU,false);cgS.closePath();
+const cgG=new THREE.ExtrudeGeometry(cgS,{depth:0.0016,bevelEnabled:true,bevelThickness:0.0005,bevelSize:0.0005,bevelSegments:1,curveSegments:16});
+cage.add(mesh(cgG,M.alloy,v(0,0,0.0058)),mesh(cgG,M.dark,v(0,0,-0.0074)),pJ,pT);
+const knB=zcyl(0.012,0.022,M.dark),knP=zcyl(0.011,0.016,M.alloy),lk1=mesh(unitCyl,M.alloy),lk2=mesh(unitCyl,M.dark);
+knB.position.set(RX-0.013,RW-0.04,0.075);rd.add(cage,knB,knP,lk1,lk2);
+part('rd',[[rd,[-0.2,-0.07,0.34]]],v(RX,RW-0.15,0.06));
+
+// front derailleur
+const fd=new THREE.Group(),fdc=new THREE.Group(),fy=BY+Math.sqrt(pr(46)**2-0.03**2)+0.014;
+fdc.position.set(-0.03,fy,0);fdc.rotation.z=-0.14;
+fdc.add(mesh(new RoundedBoxGeometry(0.07,0.02,0.0016,2,0.0006),M.alloy,v(0,0,0.0075)),mesh(new RoundedBoxGeometry(0.07,0.012,0.0016,2,0.0006),M.dark,v(0,0.004,-0.0075)),mesh(new RoundedBoxGeometry(0.022,0.008,0.017,2,0.002),M.alloy,v(-0.01,0.012,0)));
+const clp=mesh(new THREE.TorusGeometry(0.017,0.0032,10,28),M.alloy,stp(0.17));clp.quaternion.setFromUnitVectors(Z,v(-0.284,0.959,0));
+const fdArm=mesh(unitCyl,M.alloy);fd.add(fdc,clp,fdArm);
+part('fd',[[fd,[0.02,0.13,0.25]]],v(-0.04,fy+0.03,0.06));
+const BYID=Object.fromEntries(parts.map(p=>[p.id,p]));
+
+/* ---------- the test road ---------- */
+const world=new THREE.Group();world.visible=false;scene.add(world);const fog=new THREE.Fog(0xeef7fc,11,34);
+function strip(z0,z1,dy){const xs=[];for(let x=-14;x<=136;x+=0.25)xs.push(x);const n=xs.length,pos=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];
+xs.forEach((x,i)=>{const y=hgt(x)+dy;pos.set([x,y,z0,x,y,z1],i*6);uv.set([x/4,0,x/4,1],i*4);if(i){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}});
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+const roadTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#62656b';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.06})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+g.fillStyle='#eeeeea';g.fillRect(0,8,w,6);g.fillRect(0,h-14,w,6);g.fillStyle='#f2d24b';g.fillRect(0,h/2-3,w/2,6)});roadTex.wrapS=THREE.RepeatWrapping;
+const road=new THREE.Mesh(strip(-0.8,0.8,0.003),new THREE.MeshStandardMaterial({map:roadTex,roughness:0.92}));
+const grassM=new THREE.MeshStandardMaterial({color:0xa6cc84,roughness:1});
+const grass=new THREE.Mesh(strip(-18,8,-0.004),grassM);road.receiveShadow=grass.receiveShadow=true;world.add(road,grass);
+{let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const n=54,tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.11,1,7),new THREE.MeshStandardMaterial({color:0x7d5f43,roughness:1}),n),
+cw=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),n),m=new THREE.Matrix4(),c=new THREE.Color();
+for(let i=0;i<n;i++){const x=-12+i*2.8+rnd()*2.2,z=-5.5-rnd()*15,s=0.9+rnd()*1.1,y=hgt(x);
+m.compose(v(x,y+0.6*s,z),new THREE.Quaternion(),v(s,1.2*s,s));tr.setMatrixAt(i,m);m.compose(v(x,y+1.6*s,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rnd()*3,0)),v(0.85*s,1.05*s,0.85*s));cw.setMatrixAt(i,m);cw.setColorAt(i,c.setHSL(0.27+rnd()*0.07,0.42,0.36+rnd()*0.12))}
+world.add(tr,cw)}
+const checker=canvasTex(512,96,(g,w,h)=>{const s=24;for(let x=0;x<w;x+=s)for(let y=0;y<h;y+=s){g.fillStyle=((x+y)/s)%2?'#16171a':'#ffffff';g.fillRect(x,y,s,s)}g.fillStyle='#e2412b';g.fillRect(150,14,212,68);g.fillStyle='#fff';g.font='800 50px "PingFang SC","Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('终点',256,49)});
+const chk=canvasTex(64,256,(g,w,h)=>{const s=32;for(let x=0;x<w;x+=s)for(let y=0;y<h;y+=s){g.fillStyle=((x+y)/s)%2?'#16171a':'#ffffff';g.fillRect(x,y,s,s)}});
+{const yf=hgt(XEND),pole=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:0.5}),zb=-1.25;for(const s of[-1,1])world.add(mesh(new THREE.CylinderGeometry(0.04,0.04,2.3,12),pole,v(XEND+1.15+1.25*s,yf+1.15,zb)));
+const ban=mesh(new THREE.BoxGeometry(2.7,0.5,0.05),[pole,pole,pole,pole,new THREE.MeshStandardMaterial({map:checker}),new THREE.MeshStandardMaterial({map:checker})],v(XEND+1.15,yf+2.05,zb));world.add(ban);
+const fl=mesh(new THREE.BoxGeometry(0.5,0.004,1.6),[pole,pole,new THREE.MeshStandardMaterial({map:chk}),pole,pole,pole],v(XEND,yf+0.006,0));fl.receiveShadow=true;world.add(fl);
+world.add(mesh(new THREE.BoxGeometry(0.18,0.004,1.6),new THREE.MeshStandardMaterial({color:0xffffff}),v(X0+0.9,hgt(X0+0.9)+0.006,0)))}
+
+/* ---------- chain update ---------- */
+let fCur=1,rCur=3,crank=0,lastCrank=0,chainT=0,cogPh=0,wPh=0,wVel=6,gTrav=0,auto=false,autoV=0,intro=2.2,effort=0,crVel=0,engT=0,tick=0,exploded=false,view='full',sel=null,count=null,find=null,ride=null,cache={},fingerAcc=0,wf=0;
+const pts=Array.from({length:NL},()=>[0,0,0,0]);
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_p=v(0,0,0),_s=v(1,1,1),_e=new THREE.Euler();
+function updChain(){
+const rA=lerpA(FR.map(pr),fCur),zA=lerpA(FZ,fCur),rB=lerpA(RR.map(pr),rCur),zB=lerpA(RZ,rCur);
+const k=rA.toFixed(6)+rB.toFixed(6);let c=cache[k];if(!c){c={th:solve(rA,rB)};cache={};cache[k]=c}
+const pa=path(rA,rB,c.th,zA,zB),sp=pa.L/NL,first=[-1,-1,-1,-1,-1,-1,-1,-1];
+for(let i=0;i<NL;i++){at(pa,mod(chainT+i*sp,pa.L),pts[i]);const sg=pts[i][3];if(first[sg]<0)first[sg]=i}
+for(let i=0;i<NL;i++){const a=pts[i],b=pts[(i+1)%NL];_p.set(a[0],a[1],a[2]);_m.makeTranslation(_p);rol.setMatrixAt(i,_m);
+const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);_q.setFromEuler(_e.set(0,0,Math.atan2(dy,dx)));_s.set(L/P,1,1);
+const inner=i%2===0,off=inner?0.0045:0.0058,mz=(a[2]+b[2])/2,im=inner?plIn:plOut;
+_p.set((a[0]+b[0])/2,(a[1]+b[1])/2,mz+off);_m.compose(_p,_q,_s);im.setMatrixAt(i,_m);_p.z=mz-off;_m.compose(_p,_q,_s);im.setMatrixAt(i^1,_m)}
+rol.instanceMatrix.needsUpdate=plIn.instanceMatrix.needsUpdate=plOut.instanceMatrix.needsUpdate=true;
+const ang=(i,cx,cy)=>Math.atan2(pts[i][1]-cy,pts[i][0]-cx),fe=Math.round(fCur),re=Math.round(rCur);
+if(first[0]>=0)(fe?rgB:rgS).rotation.z=mod(ang(first[0],0,BY)+crank,TAU/FR[fe]);
+if(first[6]>=0)csA.rotation.z=mod(ang(first[6],RX,RW)+cogPh,TAU/RR[re]);
+cage.position.set(pa.J[0],pa.J[1],zB);cage.rotation.z=c.th;
+if(first[4]>=0)pJ.rotation.z=mod(ang(first[4],pa.J[0],pa.J[1]),TAU/11)-c.th;
+if(first[2]>=0)pT.rotation.z=mod(ang(first[2],pa.T[0],pa.T[1]),TAU/11)-c.th;
+knP.position.set(pa.J[0],pa.J[1],zB+0.014);
+link(lk1,v(RX-0.013,RW-0.03,0.074),v(pa.J[0]-0.004,pa.J[1]+0.008,zB+0.016),0.0055);
+link(lk2,v(RX-0.006,RW-0.05,0.07),v(pa.J[0]+0.006,pa.J[1]-0.002,zB+0.012),0.0045);
+fdc.position.z=zA;link(fdArm,v(stp(0.17).x+0.012,stp(0.17).y,0.016),v(-0.04,fy+0.012,zA),0.003)}
+
+/* ---------- state ---------- */
+const S={mode:'play',fi:1,ri:3,color:store.get('color',0)};
+const loadFound=()=>new Set(store.get('found'+profile.cur,profile.cur?[]:store.get('found',[])));
+let found=loadFound();
+
+/* ---------- sounds of the bicycle (the rest comes from the shared core) ---------- */
+onAudio(()=>{B.tick=mk(0.025,t=>((Math.random()*2-1)*0.5+Math.sin(TAU*3200*t)*0.6)*Math.exp(-t*650));
+B.bell=mk(1.5,t=>(Math.sin(TAU*2380*t)*0.55+Math.sin(TAU*3790*t)*0.3+Math.sin(TAU*5520*t)*0.12)*Math.exp(-t*3)*Math.min(1,t*900))});
+const ring=()=>{play(B.bell,0.3);play(B.bell,0.24,1.002,0.17)};
+
+/* ---------- UI: gears ---------- */
+function glyph(N){const R0=3+N*0.45,ri=R0*0.82,s=TAU/N;let d='';for(let k=0;k<N;k++){const a=k*s,pt=(r,t)=>`${(R0+1+r*Math.cos(t)).toFixed(2)},${(R0+1+r*Math.sin(t)).toFixed(2)}`;d+=(k?'L':'M')+pt(ri,a)+'L'+pt(R0,a+s*0.22)+'L'+pt(R0,a+s*0.5)+'L'+pt(ri,a+s*0.72)}
+const h=R0*0.34;d+=`ZM${R0+1+h},${R0+1}a${h},${h} 0 1 0 ${-2*h},0a${h},${h} 0 1 0 ${2*h},0Z`;return`<svg width="${2*R0+2}" height="${2*R0+2}" viewBox="0 0 ${2*R0+2} ${2*R0+2}"><path fill-rule="evenodd" d="${d}"/></svg>`}
+$('#gF').innerHTML=FR.map((n,i)=>`<button data-f="${i}" aria-label="前面 ${n} 齿">${glyph(n)}<small>${n}</small></button>`).join('');
+$('#gR').innerHTML=RR.map((n,i)=>`<button data-r="${i}" aria-label="后面 ${n} 齿">${glyph(n)}<small>${n}</small></button>`).join('');
+const ratio=()=>FR[S.fi]/RR[S.ri];
+function gearUI(){$$('[data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===S.fi));$$('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===S.ri));
+const r=ratio();$('#ratio').textContent=`${FR[S.fi]} 齿 ÷ ${RR[S.ri]} 齿 = ${r.toFixed(2)}：踩 1 圈，后轮转 ${r.toFixed(2)} 圈，前进 ${(r*WC).toFixed(1)} 米`}
+const busy=()=>count&&(count.st==='prep'||count.st==='run');
+function setGear(f,r){if(busy())return;if(count?.st==='done')endCount();if(f===S.fi&&r===S.ri)return;const o=ratio();S.fi=f;S.ri=r;gearUI();clack();if(ride&&ride.started&&!ride.done)ride.shifts++;if(count?.st==='guess')renderGuess();
+if(S.mode==='learn'&&!ride)say(ratio()>o?T.up:T.down)}
+$('#gF').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGear(+b.dataset.f,S.ri)});
+$('#gR').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGear(S.fi,+b.dataset.r)});
+
+/* ---------- popovers: colour & voice ---------- */
+$('#sw').innerHTML=COLORS.map(([n,c],i)=>`<button data-c="${i}" style="background:${c}" aria-label="${n}">${n}</button>`).join('');
+function setColor(i,speak){S.color=i;M.paint.color.set(COLORS[i][1]);hl.delete(M.paint);if(sel){mark(sel,false);mark(sel,true)}store.set('color',i);$$('[data-c]').forEach(b=>b.classList.toggle('on',+b.dataset.c===i));if(speak)say(colorLine(COLORS[i][0]))}
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setColor(+b.dataset.c,true)});
+popovers([['#bColor','#pColor']]);
+const voiceUI=soundPanel({m:VOICES.m[1],f:VOICES.f[1]});
+
+/* ---------- selection & card ---------- */
+const hl=new Map();
+function hiMat(m){if(!hl.has(m)){const c=m.clone();if(c.emissive){c.emissive.set(0xe2412b);c.emissiveIntensity=0.55}hl.set(m,c)}return hl.get(m)}
+function mark(p,on){for(const{o}of p.objs)o.traverse(m=>{if(!m.isMesh)return;if(on){if(!m.userData.m0)m.userData.m0=m.material;m.material=hiMat(m.userData.m0)}else if(m.userData.m0){m.material=m.userData.m0;delete m.userData.m0}})}
+function flash(p,ms=1500){mark(p,true);setTimeout(()=>{if(sel!==p)mark(p,false)},ms)}
+function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===parts.length)setTimeout(()=>{celebrate();say(T.all,K.award('parts'))},2600);return true}
+/* ---------- players & badges (shared core) ---------- */
+const K=players({id:'bike',tasks:TASKS,allTasks:T.allTasks,rowInfo:p=>p.best!=null?'最好 '+p.best.toFixed(1)+' 秒':'还没骑过',onPlayer:()=>{found=loadFound();if(sel)select(null)}});
+const nm=()=>K.name(profile.cur);
+let cardT=0;
+function select(p,speak=true){if(sel)mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
+$('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
+function speakSel(){if(!sel)return;const[n,a,b]=INFO[sel.id];S.mode==='play'?say(n):say(n,S.mode==='learn'?a:b)}
+$('#cX').onclick=()=>select(null);$('#cSay').onclick=speakSel;
+
+/* ---------- labels ---------- */
+for(const p of parts){const d=document.createElement('div');d.className='lb';d.textContent=INFO[p.id][0];d.onclick=()=>tapPart(p,null);$('#labels').appendChild(d);p.lb=d}
+
+/* ---------- camera views ---------- */
+const VIEWS={full:{t:[0.1,0.47,0.02],d:[0.32,0.2,1],w:1.95,h:1.0},near:{t:[-0.19,0.31,0.04],d:[0.32,0.24,1],w:0.8,h:0.46},boom:{t:[0.14,0.47,0.08],d:[0.72,0.42,1],w:2.9,h:1.3},ride:{t:[0.5,0.55,0],d:[0.16,0.24,1],w:3.6,h:1.7}};
+function free(){const H=innerHeight;let t=$('.top').getBoundingClientRect().bottom;if(innerWidth<=640||H<=520)t=Math.max(t,$('.tools').getBoundingClientRect().bottom);
+for(const e of[$('#find'),$('#count'),$('#map')])if(!e.hidden)t=Math.max(t,e.getBoundingClientRect().bottom);
+let b=H;for(const e of[$('.gears'),$('.drive')]){const r=e.getBoundingClientRect();if(r.height)b=Math.min(b,r.top)}return{t:t+8,b:b-8,H}}
+function pose(name){const V=VIEWS[name],f=free(),fh=Math.max(0.3,(f.b-f.t)/f.H),off=((f.H-f.b)-f.t)/2/f.H,tv=Math.tan(THREE.MathUtils.degToRad(cam.fov)/2);
+const dist=Math.max(V.h/2/(tv*fh),V.w*(cam.aspect<0.8&&name==='boom'?1.18:1)/2/(tv*cam.aspect))*1.05,dir=v(...V.d).normalize(),t=v(...V.t).add(bike.position);t.y-=2*dist*tv*off;return{p:t.clone().addScaledVector(dir,dist),t}}
+let tw=null;
+function go(name,dur=0.9){view=name;const to=pose(name);tw={k:0,d:dur,p0:cam.position.clone(),t0:ctl.target.clone(),p1:to.p,t1:to.t};$('#bView span').textContent=name==='near'?'全车':'近看'}
+$('#bView').onclick=()=>go(view==='near'?(ride?'ride':exploded?'boom':'full'):'near');
+ctl.addEventListener('start',()=>{tw=null});
+
+/* ---------- explode & reassemble ---------- */
+function explode(on){if(busy())return;endCount();exploded=on;const n=parts.length;parts.forEach((p,i)=>{p.home=!on;p.delay=(on?i:n-1-i)*0.05});
+$('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';play(B.wh,0.35,on?1:0.8);go(on?'boom':'full',1.1);
+if(on&&!find)say(S.mode==='play'?T.boomPlay:T.boomLearn)}
+$('#bExplode').onclick=()=>explode(!exploded);
+function install(p){if(p.home)return;p.home=true;p.delay=0;clack();discover(p);say(INFO[p.id][0]);
+if(parts.every(q=>q.home)){exploded=false;$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';setTimeout(()=>{go('full');ring();celebrate();say(T.built)},700)}}
+
+/* ---------- modes ---------- */
+$$('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
+function setMode(m,user){S.mode=m;app.dataset.mode=m;$('#sub').textContent=SUB[m];$$('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+if(sel)cardT=m==='play'?3:0;if(user){requestAnimationFrame(()=>go(view,0.6));say(T['mode'+m])}}
+
+/* ---------- counting experiment ---------- */
+$('#bCount').onclick=()=>{if(busy()||count?.st==='guess')return;endFind();if(exploded)explode(false);select(null);
+count={st:'guess',k:0,r:ratio(),n:0};app.classList.add('counting');$('#count').hidden=false;$('#cNum').textContent='?';$('#cSub').textContent='';renderGuess();go('full',0.9);say(S.mode==='deep'?T.calcQ:T.guessQ)};
+function renderGuess(){const c=count,deep=S.mode==='deep';c.r=ratio();let o=[1,2,3,4,5];
+if(deep){const r=+c.r.toFixed(1),s=[r];for(const x of[r+0.6,r-0.6,r+1.1,r-1,r*1.5,r*0.6,r+0.3,r-0.3].map(x=>+x.toFixed(1)).filter(x=>x>=0.5).sort(()=>Math.random()-0.5))if(s.length<4&&s.every(y=>Math.abs(y-x)>=0.3))s.push(x);o=s.sort((a,b)=>a-b)}
+$('#cQ').textContent=deep?`算一算：${FR[S.fi]} 齿 ÷ ${RR[S.ri]} 齿 = ? 圈`:'猜一猜：脚踏转 1 圈，后轮转几圈？';$('#cG').innerHTML=o.map(x=>`<button data-g="${x}">${x}</button>`).join('')}
+$('#cG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||count?.st!=='guess')return;const c=count,c0=crank,w0=wPh;c.g=+b.dataset.g;$('#cG').innerHTML='';$('#cQ').textContent='脚踏转 1 圈，后轮转几圈？';
+$('#cSub').textContent=`你${S.mode==='deep'?'算':'猜'}的是 ${c.g} 圈`;Object.assign(c,{st:'prep',k:0,c0,w0,ct:Math.ceil((c0-1.5*Math.PI)/TAU)*TAU+1.5*Math.PI,wt:Math.ceil(w0/TAU)*TAU,r:ratio(),n:0,d:clamp(1.15*ratio(),2.6,6)});$('#cNum').textContent='0';go('full',0.6);say(T.cStart)});
+$('#cXc').onclick=()=>{hush();endCount()};
+function runCount(dt){const c=count;c.k+=dt;if(c.st==='guess')return false;
+if(c.st==='prep'){const t=ease(clamp(c.k/1.2,0,1));crank=c.c0+(c.ct-c.c0)*t;wPh=c.w0+(c.wt-c.w0)*t;wVel=0;if(c.k>=2.8){c.st='run';c.k=0;lastCrank=crank;c.cs=crank;c.ws=wPh}return true}
+if(c.st==='run'){const p=clamp(c.k/c.d,0,1);crank=c.cs+TAU*p;const nw=c.ws+TAU*p*c.r;wVel=(nw-wPh)/Math.max(dt,1e-3);wPh=nw;const n=Math.floor(p*c.r+1e-6);
+if(n>c.n){c.n=n;const e=$('#cNum');e.textContent=n;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');BW.rf.material=hiMat(M.amber);setTimeout(()=>BW.rf.material=M.amber,250);say(CNN[n]+'圈！')}
+if(p>=1){c.st='done';c.k=0;$('#cNum').textContent=cnTxt(c.r);const deep=S.mode==='deep',d=Math.abs(c.g-c.r),ok=deep?d<0.051:d<=0.5,near=!deep&&d<1.1;
+$('#cSub').textContent=(deep?`${FR[S.fi]} ÷ ${RR[S.ri]} = ${c.r.toFixed(2)} 圈 · `:'')+`你${deep?'算':'猜'}的是 ${c.g} 圈 · `+(ok?(deep?'算对啦！':'猜对啦！'):near?'很接近！':'再想想');
+const vl=deep?(ok?T.cRight:T.cWrong):(ok?T.gRight:near?T.gNear:T.gOff),al=ok?K.award('guess'):null;if(ok)play(B.chime,0.3);
+setTimeout(()=>say(resLine(c.r),vl,al,S.mode==='learn'?T.cMore:''),600)}return true}
+wVel*=Math.exp(-6*dt);if(c.k>9)endCount();return false}
+function endCount(){if(!count)return;count=null;app.classList.remove('counting');$('#count').hidden=true;if(!exploded&&!ride)go(view,0.6)}
+
+/* ---------- find-it game ---------- */
+const POOL={play:['fwheel','rwheel','seat','bar','pedals','chain','frame'],learn:['fwheel','rwheel','seat','bar','pedals','chain','frame','fork','cassette','crank'],deep:Object.keys(INFO)};
+$('#bFind').onclick=()=>{if(find){endFind();return}if(busy())return;endCount();select(null);
+find={list:[...POOL[S.mode]].sort(()=>Math.random()-0.5).slice(0,5),i:0,lock:false,miss:0};$('#find').hidden=false;$('#bFind').classList.add('on');app.classList.add('finding');askFind();go(view,0.6)};
+function askFind(){const n=INFO[find.list[find.i]][0];$('#fQ').textContent=`${n}在哪里？`;$('#fS').innerHTML=find.list.map((_,i)=>STAR.replace('<svg',`<svg class="${i<find.i?'on':''}"`)).join('');say(fPrompt(n))}
+function guess(p,x,y){if(find.lock)return;const id=find.list[find.i];
+if(p.id===id){find.lock=true;flash(p,1600);play(B.chime,0.3);discover(p);if(x!=null)burst(x,y,40);say(fRight(INFO[id][0]));find.i++;$('#fS').innerHTML=find.list.map((_,i)=>STAR.replace('<svg',`<svg class="${i<find.i?'on':''}"`)).join('');
+setTimeout(()=>{if(!find)return;find.lock=false;if(find.i>=find.list.length){$('#fQ').textContent='全都找到啦！';celebrate();say(T.fDone,find.miss?null:K.award('find'));setTimeout(endFind,4200)}else askFind()},2000)}
+else{find.miss++;flash(p,700);play(B.bonk,0.3);say(INFO[p.id][0],T.fWrong)}}
+function endFind(){if(!find)return;find=null;$('#find').hidden=true;$('#bFind').classList.remove('on');app.classList.remove('finding');if(!ride)go(view,0.6)}
+$('#fX').onclick=endFind;$('#fSay').onclick=()=>find&&say(fPrompt(INFO[find.list[find.i]]?.[0]||''));
+
+/* ---------- ride on the road ---------- */
+const mapS=$('#mapS');
+const mx=x=>(x/XMAP*300).toFixed(1),my=x=>(38-hgt(x)/HMAX*26).toFixed(1);
+{let ln='';for(let x=0;x<=XMAP;x+=1)ln+=`${x?'L':'M'}${mx(x)},${my(x)}`;const d=`M0,44L${ln.slice(1)}L300,44Z`,fx0=mx(XEND),fy0=+my(XEND);
+mapS.innerHTML=`<path d="${d}" fill="var(--line)"/><path d="${ln}" fill="none" stroke="var(--mut)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${fx0},${fy0}V${fy0-18}l12,4l-12,4" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle id="mDot" r="6" fill="var(--acc)" stroke="#fff" stroke-width="2"/>`}
+function placeBike(x){const xr=x+RX,xf=x+FX,th=Math.atan2(hgt(xf)-hgt(xr),FX-RX);bike.rotation.z=th;bike.position.set(xr-RX*Math.cos(th),hgt(xr)-RX*Math.sin(th),0);return th}
+function startRide(){endFind();endCount();select(null);exploded=false;parts.forEach(p=>{p.home=true;p.e=0;p.delay=0});$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';
+ride={x:X0,v:0,t:0,vmax:0,done:false,stuckT:0,hintT:-9,stuckOn:-1,crest:0,desc:0,th:0,started:false,shifts:0,red:false};toast(`${nm()} 来骑`);wVel=0;intro=0;auto=false;
+world.visible=true;scene.fog=fog;ground.visible=grid.visible=false;app.classList.add('ride');$('#map').hidden=false;$('#done').hidden=true;$('#bRide').classList.add('on');$('#bRide span').textContent='回车间';
+ride.th=placeBike(ride.x);lastBP.copy(bike.position);const to=pose('ride');cam.position.copy(to.p).add(v(0,0.6,1.2));ctl.target.copy(to.t);go('ride',1.2);say(T['r'+S.mode])}
+function endRide(){if(!ride)return;ride=null;const off=bike.position.clone();cam.position.sub(off);ctl.target.sub(off);tw=null;bike.position.set(0,0,0);bike.rotation.z=0;lastBP.set(0,0,0);scene.fog=null;world.visible=false;ground.visible=grid.visible=true;app.classList.remove('ride');$('#map').hidden=true;$('#done').hidden=true;
+$('#bRide').classList.remove('on');$('#bRide span').textContent='骑上路';$('#bF').classList.remove('over');go('full',1)}
+$('#bRide').onclick=()=>ride?endRide():startRide();$('#dAgain').onclick=startRide;$('#dHome').onclick=endRide;$('#dSwap').onclick=()=>{K.setPlayer(1-profile.cur);startRide()};
+function finishRide(r){celebrate();ring();const p=K.P[profile.cur],t=+r.t.toFixed(1),had=p.best!=null,rec=!had||t<p.best;if(rec){p.best=t;K.save();K.plUI()}
+const als=[K.award('finish'),r.shifts<=2?K.award('shift2'):null,r.red?null:K.award('nored'),t<=25?K.award('fast'):null].filter(Boolean);say(rec&&had?T.record:T.finish,...als);
+$('#dT').textContent=rec&&had?'新纪录！':'到终点啦！';$('#dSub').textContent=`${nm()} 用了 ${t.toFixed(1)} 秒`+(S.mode==='deep'?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:'');
+const rows=K.P.map((q,i)=>[q,i]).sort((a,b)=>(a[0].best??1e9)-(b[0].best??1e9));$('#dBoard').innerHTML=rows.map(([q,i],k)=>`<div><i class="dot" style="background:${PCOL[i]}"></i>${esc(K.name(i))}${k===0&&q.best!=null&&rows[1][0].best!=null?CROWN:''}<b>${q.best!=null?'最好 '+q.best.toFixed(1)+' 秒':'还没骑过'}</b></div>`).join('');
+$('#done').hidden=false;$('#map').hidden=true}
+function rideStep(dt){const r=ride,rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),k=rA/rB*RW;
+wf+=((auto?TAU:fingerAcc/Math.max(dt,1e-3))-wf)*(1-Math.exp(-dt*8));fingerAcc=0;
+const sn=Math.sin(r.th),Fres=MASS*G*sn+(Math.abs(r.v)>0.02?Math.sign(r.v)*MASS*G*CRR:0)+KD*r.v*Math.abs(r.v);
+const ped=wf>0.6&&!r.done;let wc=0,stuck=false;r.req=0;
+if(ped){const vt=wf*k,Ft=TMAX/k,a=(Math.min(Ft,PMAX/Math.max(r.v,0.5))-Fres)/MI;r.req=Math.max(0,Fres)/Ft;
+if(r.v<vt-0.01){if(Ft>=Fres){r.v=clamp(r.v+a*dt,0,vt);wc=r.v/k}else{stuck=true;r.v=Math.max(0,r.v+a*dt);wc=r.v/k+(r.v<0.05?Math.sin(time*22)*0.25:0)}}
+else{r.v-=Fres/MASS*dt;wc=wf}}
+else{r.v-=Fres/MASS*dt;if(r.done)r.v*=Math.exp(-4*dt);wc=r.v<0?r.v/k:0}
+r.v=clamp(r.v,-1.5,14);r.x+=r.v*Math.cos(r.th)*dt;if(r.x<0.5){r.x=0.5;r.v=Math.max(0,r.v)}
+crank+=wc*dt;wVel=r.v/RW;wPh+=wVel*dt;r.th=placeBike(r.x);
+if(!r.started&&r.v>0.05)r.started=true;
+if(!r.done&&r.started){r.t+=dt;r.vmax=Math.max(r.vmax,r.v);if(r.v*3.6>=40&&!K.has('speed'))say(K.award('speed'))}
+// hints & milestones
+r.stuckT=stuck&&r.v<0.4?r.stuckT+dt:0;
+if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckOn=r.x<CRESTS[0]?0:1;say(S.mode==='deep'?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
+if(r.crest<2&&r.x>CRESTS[r.crest]){const al=r.crest===1?K.award('climb'):null;if(al||r.stuckOn===r.crest||S.mode!=='deep'){say(T.climbed,al);burst(innerWidth/2,innerHeight*0.4,40);play(B.chime,0.25)}r.crest++}
+if(r.desc<2&&r.x>DESC[r.desc]+1){if(r.desc===0&&S.mode!=='deep')say(S.mode==='play'?T.dplay:T.dlearn);r.desc++}
+if(!r.done&&r.x>=XEND){r.done=true;finishRide(r)}
+const dot=$('#mDot');dot.setAttribute('cx',mx(Math.min(r.x,XMAP)));dot.setAttribute('cy',my(r.x));
+const g=Math.tan(r.th)*100;$('#mapTm').textContent=`${nm()} ${r.t.toFixed(1)} 秒`;$('#mapT').textContent=S.mode==='deep'?`坡度 ${g.toFixed(0)}% · 还有 ${Math.max(0,XEND-r.x).toFixed(0)} 米`:S.mode==='learn'?(g>3?'上坡':g<-3?'下坡':'平路'):''}
+
+/* ---------- pedal dial ---------- */
+const dial=$('#dial');
+crankDial(dial,{begin:()=>{if(busy()||count?.st==='guess')return false;endCount();intro=0},delta:d=>{if(count&&count.st!=='done')return;if(ride)fingerAcc+=d;else crank+=d},auto:b=>{auto=b;if(b)intro=0}});
+
+/* ---------- tapping the bike ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let tp=null;
+function tapPart(p,ev){if(find){guess(p,ev?.clientX,ev?.clientY);return}
+if(exploded&&S.mode==='play'&&!p.home){install(p);return}
+if(p!==sel)select(p);else speakSel()}
+cv.addEventListener('pointerdown',e=>{tp=e.isPrimary?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
+cv.addEventListener('pointerup',e=>{if(!tp||!e.isPrimary)return;const ok=Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<10&&performance.now()-tp.t<500;tp=null;if(!ok)return;
+const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+const h=ray.intersectObjects(pick,true)[0];if(!h){if(!find)select(null);return}if(h.object.userData.bell&&!find){ring();if(sel?.id==='bar')return}
+const p=h.object.userData.part;if(p)tapPart(p,e)});
+
+/* ---------- resize ---------- */
+function resize(){const W=innerWidth,H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();const to=pose(view);if(tw){tw.p1=to.p;tw.t1=to.t}else{cam.position.copy(to.p);ctl.target.copy(to.t)}}
+addEventListener('resize',resize);
+function theme(){const c=getComputedStyle(root);gridU.uCol.value.set(c.getPropertyValue('--grid').trim()||'#222');gridU.uA.value=parseFloat(c.getPropertyValue('--ga'))||0.1;shMat.opacity=parseFloat(c.getPropertyValue('--sh'))||0.22;grassM.color.set(c.getPropertyValue('--grass').trim()||'#a6cc84');fog.color.set(c.getPropertyValue('--sky2').trim()||'#eef7fc')}
+theme();new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',theme);
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock(),wv=v(0,0,0),lastBP=v(0,0,0),dBP=v(0,0,0);let time=0,first=true;
+function frame(){const dt=Math.min(clock.getDelta(),0.05);time+=dt;
+fCur+=(S.fi-fCur)*(1-Math.exp(-dt*9));rCur+=(S.ri-rCur)*(1-Math.exp(-dt*9));if(Math.abs(fCur-S.fi)<1e-3)fCur=S.fi;if(Math.abs(rCur-S.ri)<1e-3)rCur=S.ri;
+const counting=!ride&&count&&runCount(dt);
+if(ride)rideStep(dt);
+else if(!counting){if(intro>0){intro-=dt;auto=intro>0}autoV+=((auto?TAU:0)-autoV)*(1-Math.exp(-dt*5));crank+=autoV*dt}
+const rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),dC=crank-lastCrank;lastCrank=crank;
+const dS=dC*rA,dCog=dS/rB;chainT+=dS;cogPh+=dCog;const cogV=dCog/Math.max(dt,1e-3);crVel+=(dC/Math.max(dt,1e-3)-crVel)*(1-Math.exp(-dt*6));
+if(!ride&&!counting){if(cogV>wVel+0.01&&dC>0){wVel=cogV;wPh+=dCog;engT=0.25}else{engT-=dt;wVel*=Math.exp(-0.16*dt);if(wVel<0.03)wVel=0;wPh+=wVel*dt}}
+else if(counting)engT=0.25;else engT=(wf>0.6&&cogV>=wVel-0.05)?0.25:engT-dt;
+if(engT<0&&wVel-cogV>0.8){tick+=(wVel-cogV)/TAU*18*dt;let n=0;while(tick>=1&&n<3){tick--;n++;play(B.tick,0.11,0.9+Math.random()*0.2)}if(tick>3)tick=0}
+gTrav+=wVel*RW*dt;
+// meters
+const req=ride?ride.req:((engT>0&&dC>0)?0.12+0.88*(ratio()-1)/(4.2-1):0);effort+=(req-effort)*(1-Math.exp(-dt*4));
+const kmh=Math.abs(ride?ride.v:wVel*RW)*3.6,over=!!ride&&effort>0.98;if(over&&ride.started&&!ride.done)ride.red=true;$('#bF').classList.toggle('over',over);
+$('#mF').style.width=(clamp(effort,0,1)*100).toFixed(1)+'%';$('#mS').style.width=(clamp(kmh/45,0,1)*100).toFixed(1)+'%';
+if(S.mode==='deep'){$('#tF').textContent=ride?`需要的力气 ${(effort*100).toFixed(0)}%`:`力气 · 传动比 ${ratio().toFixed(2)}`;$('#tS').textContent=`${kmh.toFixed(0)} km/h · 踏频 ${Math.max(0,crVel/TAU*60).toFixed(0)} 转/分`}
+else if(S.mode==='learn'){$('#tF').textContent=over?'太重啦，踩不动！':'踩起来的力气';$('#tS').textContent='速度'}
+// rotations
+ckR.rotation.z=-crank;pdR.rotation.z=pdL.rotation.z=crank;csR.rotation.z=-cogPh;BW.rot.rotation.z=-wPh;FW.rot.rotation.z=-wPh;$('#dArm').setAttribute('transform',`rotate(${(crank*180/Math.PI).toFixed(1)})`);
+if(count){$('#cProg').style.strokeDashoffset=(251.3*(1-clamp(count.st==='run'?count.k/count.d:count.st==='done'?1:0,0,1))).toFixed(1);$('#cArm').setAttribute('transform',`rotate(${(crank*180/Math.PI).toFixed(1)})`)}
+gridU.uOff.value=-gTrav;gridU.uMin.value=clamp(1-kmh/18,0,1);
+updChain();
+for(const p of parts){if(p.delay>0)p.delay-=dt;else p.e=clamp(p.e+(p.home?-dt:dt)/0.8,0,1);const k=ease(p.e),bob=Math.sin(time*1.4+p.i*1.7)*0.006*k;
+for(const o of p.objs){o.o.position.copy(o.base).addScaledVector(o.off,k);o.o.position.y+=bob}}
+// camera follows the bike on the road
+dBP.copy(bike.position).sub(lastBP);lastBP.copy(bike.position);if(dBP.lengthSq()>0){cam.position.add(dBP);ctl.target.add(dBP);if(tw){tw.p0.add(dBP);tw.p1.add(dBP);tw.t0.add(dBP);tw.t1.add(dBP)}}
+sun.position.copy(bike.position).add(SUN);sun.target.position.copy(bike.position).x+=0.1;sun.target.updateMatrixWorld();
+if(tw){tw.k+=dt;const k=ease(clamp(tw.k/tw.d,0,1));cam.position.lerpVectors(tw.p0,tw.p1,k);ctl.target.lerpVectors(tw.t0,tw.t1,k);if(tw.k>=tw.d)tw=null}
+ctl.update();
+if(sel&&cardT>0){cardT-=dt;if(cardT<=0)select(null)}
+R.render(scene,cam);drawFx(dt);
+const W=innerWidth,H=innerHeight;
+for(const p of parts){if(ride||find||S.mode==='play'||p.e<0.95){p.lb.classList.remove('on');continue}p.anchor.getWorldPosition(wv).project(cam);
+if(wv.z>1){p.lb.classList.remove('on');continue}p.lb.classList.add('on');p.lb.style.transform=`translate(${((wv.x+1)/2*W).toFixed(1)}px,${((1-wv.y)/2*H).toFixed(1)}px) translate(-50%,-140%)`}
+if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)}
+requestAnimationFrame(frame)}
+
+function allLines(){const L=[...Object.values(T),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
+for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
+window.__bike={lines:allLines,hash:hsh,pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
+function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','learn','deep'].includes(d.mode))S.mode=d.mode;}
+setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,fi:S.fi,ri:S.ri}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

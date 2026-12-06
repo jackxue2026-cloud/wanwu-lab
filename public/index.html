@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pack="hub">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>万物原理馆</title>
+<link rel="artifact-thumbnail" href="thumbs/gen.jpg">
+<link rel="stylesheet" href="core/core.css">
+<style>
+/* the hall: who is playing, and a card for each exhibit
+   IDEA   a museum foyer: big real photos of each machine, the visitor's badges beside each door */
+body{overflow:auto;background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(--bg2)) fixed}
+.hub{max-width:1180px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.htop h1{font-size:46px}
+.htop .sub{font-size:17px;max-width:none;margin-top:8px}
+.hh{font-size:15px;color:var(--mut);font-weight:700;margin:30px 0 10px}
+.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:700px}
+.kid{display:flex;align-items:center;gap:4px;height:80px;padding:0 8px 0 0;border-radius:24px}
+.kid.on{box-shadow:inset 0 0 0 3px var(--ink)}
+.kid .ps{flex:1;display:flex;align-items:center;gap:12px;height:100%;padding-left:20px;font-size:23px;font-weight:800;text-align:left;border-radius:24px}
+.kid .dot{width:18px;height:18px}
+.kid .ps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kid small{margin-left:auto;display:flex;align-items:center;gap:3px;font-size:16px;color:var(--mut);font-weight:800;white-space:nowrap}
+.kid small svg{width:20px;height:20px;fill:#f2b705}
+.kid .ed{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut);flex:none}
+.kid input{flex:1;height:60px;margin-left:10px;border-radius:18px;border:2px solid var(--acc);padding:0 14px;font:inherit;font-weight:800;font-size:21px;background:var(--bg1);color:var(--ink);-webkit-user-select:text;user-select:text}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.ex{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s ease-out;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.ex:active{transform:scale(.98)}
+.ex .ph{aspect-ratio:16/10;background:#ecebe7;display:block;width:100%;object-fit:cover}
+.ex .tx{padding:14px 18px 18px;display:grid;gap:4px}
+.ex h3{margin:0;font-size:28px;line-height:1.2;font-weight:800;display:flex;align-items:center;gap:10px}
+.ex p{margin:0;color:var(--mut);font-size:16px}
+.pg{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:800;white-space:nowrap}
+.pg svg{width:20px;height:20px;fill:#f2b705;flex:none}
+.pg .bar{flex:1;height:10px}
+.pg .bar i{background:#f2b705}
+.go{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.go svg.i{width:22px;height:22px}
+.ex.soon{pointer-events:none}
+.ex.soon .ph{filter:grayscale(1);opacity:.55}
+.ex.soon h3,.ex.soon p{color:var(--mut)}
+.tagS{font-size:13px;font-weight:800;color:var(--inv);background:var(--mut);border-radius:999px;padding:3px 10px}
+.foot{margin:30px 0 0;color:var(--mut);font-size:14px;max-width:760px;line-height:1.7}
+.foot b{color:var(--ink)}
+@media (max-width:640px){.htop h1{display:block;font-size:34px}.htop .sub{display:block;font-size:15px}.kids{gap:8px;grid-template-columns:1fr}.kid{height:68px}.kid .ps{font-size:19px;padding-left:14px;gap:8px}.kid small{font-size:14px}.hh{margin-top:22px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="hub">
+<header class="htop"><div><h1>万物原理馆</h1><p class="sub">动手玩一玩，看懂身边的东西是怎么工作的</p></div>
+<button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></header>
+<h2 class="hh">谁在玩？</h2>
+<section class="kids" id="kids"></section>
+<h2 class="hh">选一个去玩</h2>
+<section class="cards" id="cards"></section>
+<p class="foot">给家长：每个展品都有三种模式。<b>玩</b>：随便摆弄，适合 4 岁以上；<b>懂</b>：点零件听讲解，适合 6 岁以上；<b>深</b>：看数字和原理，适合 10 岁以上和家长。两个孩子的名字和徽章分开记录，保存在这台设备上。</p>
+</main>
+<div class="pop pan" id="pSound" hidden><h3>谁来讲？</h3><div class="vo"><button data-v="m">云希<small>男声</small></button><button data-v="f">晓晓<small>女声</small></button></div><button class="tg" id="tgS">声音：开</button></div>
+<div class="toast pan" id="toast" hidden></div>
+<script type="module">
+import {$,esc,PCOL,ICON,EXHIBITS,profile,setCur,rename,progress,soundPanel,say,play,B} from './core/core.js';
+const HELLO={m:'你好，我是云希。欢迎来到万物原理馆！',f:'你好，我是晓晓。欢迎来到万物原理馆！'},PICK='选一个去玩吧！';
+const live=EXHIBITS.filter(e=>!e.soon),ALL=live.reduce((s,e)=>s+e.tasks,0);
+const got=(id,i,max)=>Math.min(progress(id).P[i].b.length,max),total=i=>live.reduce((s,e)=>s+got(e.id,i,e.tasks),0);
+const ARROW='<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const SUBM='<svg viewBox="0 0 320 200" class="ph" role="img" aria-label="潜水艇"><rect width="320" height="200" fill="#d9e7ef"/><path d="M0 150c40-8 80 8 120 0s80-8 120 0 60 6 80 2v48H0z" fill="#c4d8e3"/><g fill="#8b97a3"><path d="M70 104c0-20 30-32 90-32s100 12 100 32-40 32-100 32-90-12-90-32z"/><rect x="138" y="52" width="44" height="28" rx="8"/><rect x="156" y="30" width="6" height="24" rx="3"/><path d="M58 104l-22-16v32z"/></g><g fill="#d9e7ef"><circle cx="120" cy="104" r="8"/><circle cx="160" cy="104" r="8"/><circle cx="200" cy="104" r="8"/></g></svg>';
+function renderKids(){$('#kids').innerHTML=profile.names.map((n,i)=>`<div class="kid pan${i===profile.cur?' on':''}"><button class="ps" data-p="${i}"><i class="dot" style="background:${PCOL[i]}"></i><span>${esc(n)}</span><small>${ICON.MEDAL}${total(i)}/${ALL}</small></button><button class="ed" data-e="${i}" aria-label="改名字">${ICON.PEN}</button></div>`).join('')}
+function renderCards(){const c=profile.cur;$('#cards').innerHTML=EXHIBITS.map(e=>e.soon?`<div class="ex pan soon">${SUBM}<div class="tx"><h3>${e.name}<span class="tagS">快做好啦</span></h3><p>${e.tag}</p></div></div>`:
+`<a class="ex pan" href="${e.href}"><img class="ph" src="thumbs/${e.id}.jpg" alt="${e.name}"><div class="tx"><h3>${e.name}<span class="go">${ARROW}</span></h3><p>${e.tag}</p><div class="pg">${ICON.MEDAL}<span>${esc(profile.names[c])} ${got(e.id,c,e.tasks)}/${e.tasks}</span><div class="bar"><i style="width:${(got(e.id,c,e.tasks)/e.tasks*100).toFixed(0)}%"></i></div></div></div></a>`).join('')}
+let greeted=false;
+$('#kids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.p!=null){const i=+b.dataset.p;if(i!==profile.cur){setCur(i);play(B.chime,0.2,1.4)}renderKids();renderCards();if(!greeted){greeted=true;say(HELLO[profile.voice],PICK)}return}
+const i=+b.dataset.e,row=b.closest('.kid');row.innerHTML=`<input maxlength="6" value="${esc(profile.names[i])}" aria-label="名字" enterkeyhint="done">`;const inp=row.querySelector('input');inp.focus();inp.select();
+inp.addEventListener('blur',()=>{const v=inp.value.trim();if(v)rename(i,v);renderKids();renderCards()},{once:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
+soundPanel(HELLO);renderKids();renderCards();
+addEventListener('pageshow',()=>{renderKids();renderCards()});
+window.__hub={lines:()=>[...Object.values(HELLO),PICK]};
+</script>
+</body>
+</html>
