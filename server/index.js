@@ -20,6 +20,10 @@ const LOCAL_ONLY = !HOST || isLocalName(HOST);
 const PORT_SET = Boolean((process.env.PORT || '').trim());
 const PORT = PORT_SET ? Number(process.env.PORT) : 8080;
 
+// if the window is closed while we still print, writing fails: ignore that rather than crash
+process.stdout.on('error', () => {});
+process.stderr.on('error', () => {});
+
 const say = (...lines) => console.log(lines.map((l) => '  ' + l).join('\n'));
 function quit(code, ...lines) {
   console.log('');
