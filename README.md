@@ -62,8 +62,8 @@
 
 ### 打开后的网址
 
-- Windows 电脑和新的 Mac（macOS 26 以上）：<http://wanwu.localhost:8080>
-- 旧一点的 Mac：<http://localhost:8080>（Mac 自带的 Safari 在旧系统上打不开前一个地址，程序会自动选好）
+- Windows 电脑：<http://wanwu.localhost:8080>（打不开的话就用 <http://localhost:8080>）
+- Mac：<http://localhost:8080>（Mac 自带的 Safari 打不开前一个地址，程序会自动用这个）
 
 浏览器没有自动打开的话，就把黑色窗口 / 终端窗口里写的地址复制到浏览器里。推荐用 **Chrome** 或 **Edge** 浏览器，3D 画面最流畅。
 
@@ -72,6 +72,8 @@
 ## 怎么关闭
 
 **直接关掉那个黑色窗口（Windows）或终端窗口（Mac）就行了**。也可以点一下那个窗口，然后按键盘上的 `Ctrl` + `C`。
+
+Windows 上按 `Ctrl` + `C` 后，窗口会问"终止批处理操作吗(Y/N)?"，按 `Y` 再按回车，窗口就会关掉。
 
 关掉以后，浏览器里的万物原理馆就打不开了。下次想玩，再双击一次启动文件。
 
