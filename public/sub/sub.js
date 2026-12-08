@@ -2,7 +2,7 @@
 // or pushes air back (water is driven out through the flood holes, it rises). Cargo makes it heavier; salt makes the water denser.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {$,$$,TAU,clamp,ease,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,soundPanel,players,taskLine,hsh,onTheme} from '../core/core.js';
+import {$,$$,TAU,clamp,modeOf,ease,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,soundPanel,players,taskLine,hsh,onTheme} from '../core/core.js';
 import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper} from '../core/stage.js';
 {
 const app=$('#app'),store=cstore('sub.');
@@ -28,7 +28,7 @@ cargo:['货物','三块小铜块，每块重 50 克。装上它们，潜水艇�
 salt:['盐','这是一瓶盐。把盐倒进水里，淡水就变成了海水。','海水里溶着盐，每毫升大约重 1.025 克，比淡水重一点。同样大的东西，在海水里受到的浮力更大，所以人在海里更容易浮起来。'],
 glass:['水箱','装满水的玻璃水箱，潜水艇就在里面上上下下。玻璃上的尺子能量出它潜了多深。','水越深，压力越大：每往下 10 厘米，水压大约增加 1 千帕。在真的深海里，每往下 10 米，就多压上一个大气压。']};
 const T={
-modeplay:'玩模式：随便玩吧！拉一拉注射器，看看潜水艇会怎样。',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'深模式：看看重力、浮力和水压。',
+modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'大发明家：看看重力、浮力和水压。',
 sinkStart:'水流进水舱，潜水艇变重了，往下沉！',sinkPlay:'往下沉啦！',bottom:'咚！沉到水底啦。',bottomDeep:'重力比浮力大，它就一直往下沉，直到碰到水底。',
 rise:'浮上来啦！把水挤出去，潜水艇变轻了。',risePlay:'浮上来啦！',
 hover:'停住啦！浮力和重力一样大，潜水艇就停在水中间。真的潜水艇就是这样悬停的。',
@@ -42,7 +42,7 @@ gPour:'我们来加盐，看看会怎样。',res:'它浮上来了！海水比淡
 gRight:'猜对啦！',gOff:'没想到吧？',cRight:'算对啦！',cWrong:'没算对，再想想。',
 fWrong:'不是它哦，再找找看。',fDone:'全都找到啦！你真厉害！',all:'十二个零件，你全都认识啦！',allTasks:'所有任务都完成啦！你是潜水小能手！'};
 const TASKS=[['sink','沉到水底'],['rise','从水底浮上来'],['hover','停在水中间 3 秒'],['bubble','推到底，吹出泡泡'],['cargo','装 2 个货物，还浮在水面'],['heavy','装 3 个货物，发现浮不起来'],['sea','在海水里，把 3 个货物浮起来'],['guess','猜一猜：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 12 个零件']];
-const SUB={play:'随便玩：拉一拉、推一推、装货物 · 4 岁以上',learn:'有讲解：潜水艇怎样沉浮 · 6 岁以上',deep:'看原理：重力、浮力和水压 · 10 岁以上和家长'};
+const SUB={play:'随便玩：拉一拉、推一推、装货物 · 想知道为什么，点卡片上的问号',learn:'随便玩：拉一拉、推一推、装货物 · 想知道为什么，点卡片上的问号',deep:'看原理：重力、浮力和水压'};
 const VOICES={m:'你好，我是云希，我来给你讲潜水艇。',f:'你好，我是晓晓，我来给你讲潜水艇。'};
 const fPrompt=n=>`${n}在哪里？点一点它。`,fRight=n=>`对啦，这就是${n}！`;
 const GOPT={play:[['还是沉在水底',false],['浮上来',true],['沉得更深',false]],deep:[['1000 克',false],['1018 克',false],['1043 克',true],['1060 克',false]]};
@@ -218,7 +218,7 @@ const rings=Array.from({length:10},()=>{const r=mesh(new THREE.RingGeometry(0.88
 let ringI=0;const ring=(x,z,Rm=0.1,o=0.5)=>{const g=rings[ringI++%rings.length];Object.assign(g,{a:0,R:Rm,x,z,o});g.r.visible=true};
 
 /* ---------- state ---------- */
-const S={mode:'play',sea:false,cargo:[false,false,false]};
+const S={mode:modeOf(),sea:false,cargo:[false,false,false]};
 let p=0,pT=0,wb=0,y=WS,vy=0,flow=0,Bg=1000,Wg=880,net=0,seaK=0,liftK=0,liftT=0,pendingBoom=false,exploded=false,boomPlay=false,sel=null,find=null,guess=null,pour=null,cardT=0,time=0,quietT=1.2,fastSink=false,propW=0,propA=0,lastVis=null,pushX=0,frac=1;
 const loadFound=()=>new Set(store.get('found'+profile.cur,[]));let found=loadFound();
 const ev={sinkSaid:false,wasBottom:false,bottomAt:-99,hoverT:0,hoverSaid:false,heavyT:0,heavyAt:-99,c2T:0,seaT:0,compSaid:false,cargoSaid:false,surfTop:true,bubSaid:false};
@@ -236,7 +236,7 @@ B.shake=mk(1.4,t=>{const ph=(t*9)%1;return(Math.random()*2-1)*Math.exp(-ph*28)*0
 const nb=mk(2,()=>Math.random()*2-1),src=a.createBufferSource();src.buffer=nb;src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=300;f.Q.value=1.6;const g=a.createGain();g.gain.value=0;src.connect(f).connect(g).connect(master);src.start();gur={f,g}});
 
 /* ---------- players, sound popover ---------- */
-const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null)}});
+const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
 const award=id=>KIT.award(id);
 const voiceUI=soundPanel(VOICES);
 
@@ -254,8 +254,9 @@ function startPour(done){if(pour)return;pour={k:0,set:false,done};play(B.wh,0.25
 function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
 function select(p,speak=true){if(sel)PK.mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}PK.mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 $('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${PK.parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
-function speakSel(){if(!sel)return;const[n,a,b]=INFO[sel.id];S.mode==='play'?say(n):say(n,S.mode==='learn'?a:b)}
-$('#cX').onclick=()=>select(null);$('#cSay').onclick=speakSel;
+function speakSel(){if(!sel)return;say(INFO[sel.id][0])}
+function explain(){if(!sel)return;const[n,a,b]=INFO[sel.id];cardT=0;say(n,S.mode==='deep'?b:a)}
+$('#cX').onclick=()=>select(null);$('#cSay').onclick=explain;
 
 /* ---------- camera ---------- */
 const visY=()=>y+(LY-y)*ease(clamp(liftK,0,1));
@@ -453,7 +454,7 @@ window.__sub={lines:allLines,hash:hsh,pt:id=>PK.screen(id,cam),view:n=>{F.go(n,0
 set:o=>{if(o.pT!=null)pT=o.pT;if(o.p!=null){p=pT=o.p}if(o.cargo)o.cargo.forEach((c,k)=>setCargo(k,!!c));if(o.sea!=null){if(o.sea&&!S.sea)startPour();if(!o.sea){S.sea=false;loadsUI()}}if(o.push)pushPast(o.push)},
 labels:()=>PK.parts.map(q=>[q.id,q.e.toFixed(2),q.lb.className]),
 state:()=>({y:+y.toFixed(4),vy:+vy.toFixed(4),wb:+wb.toFixed(1),p:+p.toFixed(3),B:+Bg.toFixed(1),W:+Wg.toFixed(1),net:+net.toFixed(1),n:nCargo(),sea:S.sea,seaK:+seaK.toFixed(2),bottom:onBottom(),surfaced:surfaced(),lift:+liftK.toFixed(2),exploded,home:PK.parts.filter(q=>q.home).length,guess:guess&&guess.st,find:!!find,found:found.size,cur:profile.cur,pl:KIT.P,view:F.view,bubbles:bubs.length,pour:!!pour})};
-function start(d){if(d&&typeof d==='object'&&['play','learn','deep'].includes(d.mode))S.mode=d.mode;
+function start(d){if(d&&typeof d==='object'&&['play','deep'].includes(d.mode))S.mode=d.mode;
 setMode(S.mode,false);loadsUI();voiceUI();KIT.plUI();resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

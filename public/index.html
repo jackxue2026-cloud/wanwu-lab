@@ -42,41 +42,84 @@ body{overflow:auto;background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(
 .ex.soon .ph{filter:grayscale(1);opacity:.55}
 .ex.soon h3,.ex.soon p{color:var(--mut)}
 .tagS{font-size:13px;font-weight:800;color:var(--inv);background:var(--mut);border-radius:999px;padding:3px 10px}
+.kid .lvb{flex:none;height:44px;padding:0 12px;border-radius:14px;font-size:15px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.kid .lvb.big{background:var(--ink);color:var(--inv);border-color:transparent}
+.hbtn{display:flex;gap:10px;align-items:center}
+.bk{display:flex;align-items:center;gap:8px;height:56px;padding:0 18px;border-radius:999px;font-size:18px;font-weight:800}
+.bk svg.i{width:24px;height:24px}
+.pg .cards-n{display:flex;align-items:center;gap:3px;color:var(--mut)}
+.pg .cards-n svg{width:18px;height:18px;fill:var(--acc)}
+/* the collection book: discovery cards of every exhibit */
+.book{position:fixed;inset:0;z-index:8;background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(--bg2));overflow:auto}
+.book .in{max-width:1080px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+.book header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.book h2{margin:0;font-size:34px;font-weight:800}.book header small{display:block;color:var(--mut);font-size:16px;font-weight:700;margin-top:2px}
+.book .x{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none}
+.book h3{margin:26px 0 10px;font-size:22px;font-weight:800;display:flex;align-items:baseline;gap:10px}.book h3 small{font-size:15px;color:var(--mut)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.kc{position:relative;min-height:150px;border-radius:20px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.06);border:2px solid transparent}
+.kc .kt{font-size:12px;font-weight:800;color:#fff;background:var(--acc);border-radius:999px;padding:2px 9px;align-self:flex-start}
+.kc.odd .kt{background:#8a4fd8}
+.kc .f{font-size:19px;font-weight:800;line-height:1.35}
+.kc .b{font-size:15px;line-height:1.6;color:var(--ink)}
+.kc.flip{border-color:var(--acc)}
+.kc .sp{margin-top:auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
+.kc .sp svg{width:18px;height:18px}
+.kc.no{background:transparent;border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;text-align:center}
+.kc.no .q{font-size:40px;font-weight:800;color:var(--line);line-height:1}.kc.no .h{font-size:14px;color:var(--mut);font-weight:700}
 .foot{margin:30px 0 0;color:var(--mut);font-size:14px;max-width:760px;line-height:1.7}
 .foot b{color:var(--ink)}
-@media (max-width:640px){.htop h1{display:block;font-size:34px}.htop .sub{display:block;font-size:15px}.kids{gap:8px;grid-template-columns:1fr}.kid{height:68px}.kid .ps{font-size:19px;padding-left:14px;gap:8px}.kid small{font-size:14px}.hh{margin-top:22px}.cards{grid-template-columns:1fr}}
+@media (max-width:640px){.bk span{display:none}.bk{padding:0 16px}.cg{grid-template-columns:1fr 1fr}.kc .f{font-size:17px}.htop h1{display:block;font-size:34px}.htop .sub{display:block;font-size:15px}.kids{gap:8px;grid-template-columns:1fr}.kid{height:68px}.kid .ps{font-size:19px;padding-left:14px;gap:8px}.kid small{font-size:14px}.hh{margin-top:22px}.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main class="hub">
 <header class="htop"><div><h1>万物原理馆</h1><p class="sub">动手玩一玩，看懂身边的东西是怎么工作的</p></div>
-<button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></header>
+<div class="hbtn"><button class="bk pan" id="bBook"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>收集册</span></button><button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div></header>
 <h2 class="hh">谁在玩？</h2>
 <section class="kids" id="kids"></section>
 <h2 class="hh">选一个去玩</h2>
 <section class="cards" id="cards"></section>
-<p class="foot">给家长：每个展品都有三种模式。<b>玩</b>：随便摆弄，适合 4 岁以上；<b>懂</b>：点零件听讲解，适合 6 岁以上；<b>深</b>：看数字和原理，适合 10 岁以上和家长。两个孩子的名字和徽章分开记录，保存在这台设备上。</p>
+<p class="foot">给家长：每个孩子可以选<b>小发明家</b>（随便玩，话少，想知道为什么就点问号）或<b>大发明家</b>（能看到数字和原理），随时可以换。玩的时候会自动收集发现卡，在<b>收集册</b>里能听、能翻看背面的原理。两个孩子的名字、星星和卡片分开记录，只保存在这台设备上。</p>
 </main>
 <div class="pop pan" id="pSound" hidden><h3>谁来讲？</h3><div class="vo"><button data-v="m">云希<small>男声</small></button><button data-v="f">晓晓<small>女声</small></button></div><button class="tg" id="tgS">声音：开</button></div>
+<div class="book" id="book" hidden><div class="in"><header><div><h2 id="bkT">收集册</h2><small id="bkS"></small></div><button class="x pan" id="bkX" aria-label="合上收集册"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div id="bkB"></div></div></div>
 <div class="toast pan" id="toast" hidden></div>
 <script type="module">
-import {$,esc,PCOL,ICON,EXHIBITS,profile,setCur,rename,progress,soundPanel,say,play,B} from './core/core.js';
+import {$,esc,PCOL,ICON,EXHIBITS,LEVELS,CARDS,profile,setCur,rename,setLevel,progress,starsOf,soundPanel,say,hush,play,B} from './core/core.js';
+const STARS={bike:24},BOOKHI='这是你的收集册。点一点卡片，听一听！';
 const HELLO={m:'你好，我是云希。欢迎来到万物原理馆！',f:'你好，我是晓晓。欢迎来到万物原理馆！'},PICK='选一个去玩吧！';
 const live=EXHIBITS.filter(e=>!e.soon),ALL=live.reduce((s,e)=>s+e.tasks,0);
 const got=(id,i,max)=>Math.min(progress(id).P[i].b.length,max),total=i=>live.reduce((s,e)=>s+got(e.id,i,e.tasks),0);
 const ARROW='<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const SUBM='<svg viewBox="0 0 320 200" class="ph" role="img" aria-label="潜水艇"><rect width="320" height="200" fill="#d9e7ef"/><path d="M0 150c40-8 80 8 120 0s80-8 120 0 60 6 80 2v48H0z" fill="#c4d8e3"/><g fill="#8b97a3"><path d="M70 104c0-20 30-32 90-32s100 12 100 32-40 32-100 32-90-12-90-32z"/><rect x="138" y="52" width="44" height="28" rx="8"/><rect x="156" y="30" width="6" height="24" rx="3"/><path d="M58 104l-22-16v32z"/></g><g fill="#d9e7ef"><circle cx="120" cy="104" r="8"/><circle cx="160" cy="104" r="8"/><circle cx="200" cy="104" r="8"/></g></svg>';
-function renderKids(){$('#kids').innerHTML=profile.names.map((n,i)=>`<div class="kid pan${i===profile.cur?' on':''}"><button class="ps" data-p="${i}"><i class="dot" style="background:${PCOL[i]}"></i><span>${esc(n)}</span><small>${ICON.MEDAL}${total(i)}/${ALL}</small></button><button class="ed" data-e="${i}" aria-label="改名字">${ICON.PEN}</button></div>`).join('')}
+function renderKids(){$('#kids').innerHTML=profile.names.map((n,i)=>`<div class="kid pan${i===profile.cur?' on':''}"><button class="ps" data-p="${i}"><i class="dot" style="background:${PCOL[i]}"></i><span>${esc(n)}</span><small>${ICON.MEDAL}${total(i)}/${ALL}</small></button><button class="lvb${profile.level[i]==='big'?' big':''}" data-lv="${i}" aria-label="换难度">${LEVELS[profile.level[i]]}</button><button class="ed" data-e="${i}" aria-label="改名字">${ICON.PEN}</button></div>`).join('')}
 function renderCards(){const c=profile.cur;$('#cards').innerHTML=EXHIBITS.map(e=>e.soon?`<div class="ex pan soon">${SUBM}<div class="tx"><h3>${e.name}<span class="tagS">快做好啦</span></h3><p>${e.tag}</p></div></div>`:
-`<a class="ex pan" href="${e.href}"><img class="ph" src="thumbs/${e.id}.jpg" alt="${e.name}"><div class="tx"><h3>${e.name}<span class="go">${ARROW}</span></h3><p>${e.tag}</p><div class="pg">${ICON.MEDAL}<span>${esc(profile.names[c])} ${got(e.id,c,e.tasks)}/${e.tasks}</span><div class="bar"><i style="width:${(got(e.id,c,e.tasks)/e.tasks*100).toFixed(0)}%"></i></div></div></div></a>`).join('')}
+`<a class="ex pan" href="${e.href}"><img class="ph" src="thumbs/${e.id}.jpg" alt="${e.name}"><div class="tx"><h3>${e.name}<span class="go">${ARROW}</span></h3><p>${e.tag}</p><div class="pg">${ICON.MEDAL}<span>${esc(profile.names[c])} ${got(e.id,c,e.tasks)}/${e.tasks}</span><div class="bar"><i style="width:${(got(e.id,c,e.tasks)/e.tasks*100).toFixed(0)}%"></i></div>${STARS[e.id]?`<span class="cards-n" style="color:var(--ink)">${ICON.STAR.replace('<svg','<svg style="fill:#f2b705"')}${starsOf(e.id,c)}/${STARS[e.id]}</span>`:''}<span class="cards-n">${ICON.CARD}${cardsGot(e.id,c)}/${CARDS.filter(k=>k.hall===e.id).length}</span></div></div></a>`).join('')}
+const cardsGot=(id,i)=>{const have=progress(id).P[i].c;return CARDS.filter(k=>k.hall===id&&have.includes(k.id)).length};
+/* ---------- the collection book ---------- */
+let flipped=new Set();
+function renderBook(){const c=profile.cur,big=profile.level[c]==='big',n=EXHIBITS.reduce((s,e)=>s+cardsGot(e.id,c),0);
+$('#bkT').textContent=`${profile.names[c]}的收集册`;$('#bkS').textContent=`发现卡 ${n} / ${CARDS.length}`+(big?' · 点卡片听一听，再点一下翻到背面':' · 点卡片听一听');
+$('#bkB').innerHTML=EXHIBITS.map(e=>{const have=progress(e.id).P[c].c,list=CARDS.filter(k=>k.hall===e.id);
+return`<h3>${e.name}<small>${list.filter(k=>have.includes(k.id)).length} / ${list.length}</small></h3><div class="cg">${list.map(k=>have.includes(k.id)?
+`<button class="kc pan${k.odd?' odd':''}${flipped.has(k.id)?' flip':''}" data-k="${k.id}"><span class="kt">${k.odd?'奇怪发现':'发现卡'}</span>${flipped.has(k.id)?`<span class="f" style="font-size:15px">${esc(k.f)}</span><span class="b">${esc(k.b)}</span>`:`<span class="f">${esc(k.f)}</span>`}<span class="sp"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>${flipped.has(k.id)?'背面：为什么':big?'点一下翻到背面':'点一下听'}</span></button>`:
+`<div class="kc no"><span class="q">?</span><span class="h">${esc(k.hint)}</span></div>`).join('')}</div>`}).join('')}
+$('#bBook').onclick=()=>{flipped=new Set();renderBook();$('#book').hidden=false;document.body.style.overflow='hidden';say(BOOKHI)};
+$('#bkX').onclick=()=>{hush();$('#book').hidden=true;document.body.style.overflow=''};
+$('#bkB').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=CARDS.find(x=>x.id===b.dataset.k),big=profile.level[profile.cur]==='big';
+// first tap reads the front aloud; for 大发明家 the next tap turns the card over (and reads the back)
+if(big&&b.dataset.said){flipped.has(k.id)?flipped.delete(k.id):flipped.add(k.id);renderBook();const nb=$(`[data-k="${k.id}"]`);if(nb)nb.dataset.said=1;play(B.clack,0.2);if(flipped.has(k.id))say(k.b);return}
+b.dataset.said=1;play(B.chime,0.15,1.3);say(k.f)});
 let greeted=false;
 $('#kids').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.lv!=null){const i=+b.dataset.lv,l=profile.level[i]==='big'?'small':'big';setLevel(i,l);play(B.chime,0.2,l==='big'?1.5:1.2);renderKids();renderCards();return}
 if(b.dataset.p!=null){const i=+b.dataset.p;if(i!==profile.cur){setCur(i);play(B.chime,0.2,1.4)}renderKids();renderCards();if(!greeted){greeted=true;say(HELLO[profile.voice],PICK)}return}
 const i=+b.dataset.e,row=b.closest('.kid');row.innerHTML=`<input maxlength="6" value="${esc(profile.names[i])}" aria-label="名字" enterkeyhint="done">`;const inp=row.querySelector('input');inp.focus();inp.select();
 inp.addEventListener('blur',()=>{const v=inp.value.trim();if(v)rename(i,v);renderKids();renderCards()},{once:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
 soundPanel(HELLO);renderKids();renderCards();
 addEventListener('pageshow',()=>{renderKids();renderCards()});
-window.__hub={lines:()=>[...Object.values(HELLO),PICK]};
+window.__hub={lines:()=>[...Object.values(HELLO),PICK,BOOKHI,...CARDS.flatMap(k=>[k.f,k.b])]};
 </script>
 </body>
 </html>

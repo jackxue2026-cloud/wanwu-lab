@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {$,$$,TAU,clamp,mod,ease,CNN,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh,onTheme} from '../core/core.js';
+import {$,$$,TAU,clamp,modeOf,mod,ease,CNN,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh,onTheme} from '../core/core.js';
 import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper} from '../core/stage.js';
 {
 const root=document.documentElement,app=$('#app'),store=cstore('gen.');
@@ -26,7 +26,7 @@ bulb:['灯泡','电流通过细细的灯丝，灯丝变得很烫，就发光了�
 fan:['小风扇','风扇里有个电动机。电动机和发电机很像，只是反过来：用电，变成转动。','电动机里也有磁铁和线圈。直流电让它一直往一个方向转；交流电变得太快，它只能抖。'],
 wire:['导线','电沿着导线跑：从发电机跑到灯泡，再跑回来，形成一个圈，这叫电路。','导线里面是铜，外面包着塑料。电路断开任何一处，灯都会灭。小亮点表示电流流动的方向。']};
 const T={
-modeplay:'玩模式：随便玩吧！摇一摇摇把，看看会发生什么。',modelearn:'懂模式：点一点零件，我来告诉你电是怎么来的。',modedeep:'深模式：看看电压、电流和功率。',
+modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我来告诉你电是怎么来的。',modedeep:'大发明家：看看电压、电流和功率。',
 lit:'灯亮了！这电是你自己摇出来的。',litDeep:'灯亮了！你手上的力气，变成了电，又变成了光。',faster:'摇得越快，灯就越亮。',
 noLoad:'灯都关着呢。按下面的开关，把灯打开。',openDeep:'没有接通用电器，电路是断开的，没有电流，所以摇起来特别轻松。',
 heavy:'开的灯越多，摇起来越费劲。因为每一盏灯，都要用你的力气。',stuck:'太费劲啦，摇不动！关掉几盏灯试试。',three:'三盏灯都亮啦！点亮更多的灯，需要更大的力气。',
@@ -40,7 +40,7 @@ guessQ:'猜一猜：摇把转一圈，线圈会转几圈？',calcQ:'算一算：
 gRight:'猜对啦！',gNear:'很接近！',gOff:'没想到吧？原来是这样。',cRight:'算对啦！',cWrong:'没算对，再看看大轮和小轮的直径。',
 fWrong:'不是它哦，再找找看。',fDone:'全都找到啦！你真厉害！',all:'十三个零件，你全都认识啦！',allTasks:'所有任务都完成啦！你是发电小能手！'};
 const TASKS=[['light','点亮一盏灯'],['three','同时点亮三盏灯'],['fan','让风扇转起来'],['reverse','让风扇倒着转'],['nomag','拿走磁铁，再摇一摇'],['blow','摇得太快，烧坏一盏灯'],['build','拆开，再一个个装回去'],['guess','数一数：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 13 个零件']];
-const SUB={play:'随便玩：摇一摇、开关灯、拆开 · 4 岁以上',learn:'有讲解：电是从哪里来的 · 6 岁以上',deep:'看原理：电压、电流和功率 · 10 岁以上和家长'};
+const SUB={play:'随便玩：摇一摇、开关灯、拆开 · 想知道为什么，点卡片上的问号',learn:'随便玩：摇一摇、开关灯、拆开 · 想知道为什么，点卡片上的问号',deep:'看原理：电压、电流和功率'};
 const VOICES={m:'你好，我是云希，我来给你讲发电机。',f:'你好，我是晓晓，我来给你讲发电机。'};
 const fPrompt=n=>`${n}在哪里？点一点它。`,fRight=n=>`对啦，这就是${n}！`,resLine=n=>`摇一圈，线圈转了${CNN[n]}圈！`;
 const LNAME=['灯 1','灯 2','灯 3','风扇'];
@@ -246,7 +246,7 @@ const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(0.0034,10,8),new THR
 const BYID=PK.BY;
 
 /* ---------- state ---------- */
-const S={mode:'play',ac:store.get('ac',true),on:store.get('on',[true,false,false,false]),magOut:false};
+const S={mode:modeOf(),ac:store.get('ac',true),on:store.get('on',[true,false,false,false]),magOut:false};
 if(!Array.isArray(S.on)||S.on.length!==4)S.on=[true,false,false,false];
 let testW=null,th=0,w=0,tha=0,wa=0,wf=0,fingerAcc=0,holding=false,auto=false,effort=0,over=false,needLoad=0,tau=0,phi=0,phiV=0,wF=0,thF=0,magK=0,exploded=false,sel=null,count=null,find=null,cardT=0,intro=1.6,quietT=2.8,time=0,E=0,Vl=0;
 const sm={V2:0,I2:0,P:0,Ph:0,wa:0};
@@ -259,7 +259,7 @@ onAudio(a=>{B.pop=mk(0.25,t=>((Math.random()*2-1)*0.9*Math.exp(-t*40)+Math.sin(T
 const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=60;f.type='lowpass';f.frequency.value=500;f.Q.value=0.7;g.gain.value=0;o.connect(f).connect(g).connect(master);o.start();hum={o,f,g}});
 
 /* ---------- players, sound popover ---------- */
-const KIT=players({id:'gen',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null)}});
+const KIT=players({id:'gen',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
 const award=id=>KIT.award(id);
 const voiceUI=soundPanel(VOICES);
 
@@ -278,8 +278,9 @@ function fixBulb(k){const b=bulbs[k];b.blown=false;b.T=0;b.over=0;b.warn=false;b
 function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
 function select(p,speak=true){if(sel)PK.mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}PK.mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 $('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${PK.parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
-function speakSel(){if(!sel)return;const[n,a,b]=INFO[sel.id];S.mode==='play'?say(n):say(n,S.mode==='learn'?a:b)}
-$('#cX').onclick=()=>select(null);$('#cSay').onclick=speakSel;
+function speakSel(){if(!sel)return;say(INFO[sel.id][0])}
+function explain(){if(!sel)return;const[n,a,b]=INFO[sel.id];cardT=0;say(n,S.mode==='deep'?b:a)}
+$('#cX').onclick=()=>select(null);$('#cSay').onclick=explain;
 
 /* ---------- camera ---------- */
 const FULL={t:[0.19,0.1,0.0],d:[0.05,0.5,1],w:1.3,h:0.4},FULLP={t:[0.17,0.1,0.0],d:[0.95,0.9,1],w:0.95,h:0.62},BOOM={t:[0.19,0.17,0.0],d:[0.08,0.55,1],w:1.5,h:0.62},BOOMP={t:[0.17,0.17,0.0],d:[0.95,0.95,1],w:1.2,h:0.85};
@@ -460,7 +461,7 @@ window.__gen={lines:allLines,hash:hsh,pt:id=>PK.screen(id,cam),
 sw:k=>{const p=sws[k].g.getWorldPosition(wv).project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]},
 set:o=>{intro=0;if(o.auto!=null)auto=o.auto;if(o.finger!==undefined){testW=o.finger;holding=o.finger!=null}},view:n=>{F.go(n,0.01)},labels:()=>PK.parts.map(p=>[p.id,p.e.toFixed(2),p.lb.className,p.lb.style.transform]),
 state:()=>({w,wa,th,tha,E,V:Vl,I:I.tot,phi,wF,effort,over,b:bulbs.map(b=>+b.T.toFixed(2)),blown:bulbs.map(b=>b.blown),on:S.on,ac:S.ac,mag:S.magOut,exploded,home:PK.parts.filter(p=>p.home).length,count:count&&count.st,find:!!find,found:found.size,cur:profile.cur,pl:KIT.P,view:F.view})};
-function start(d){if(d&&typeof d==='object'){if(['play','learn','deep'].includes(d.mode))S.mode=d.mode;if(typeof d.ac==='boolean')S.ac=d.ac}
+function start(d){if(d&&typeof d==='object'){if(['play','deep'].includes(d.mode))S.mode=d.mode;if(typeof d.ac==='boolean')S.ac=d.ac}
 setMode(S.mode,false);loadsUI();voiceUI();KIT.plUI();resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,ac:S.ac}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

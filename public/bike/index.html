@@ -36,6 +36,24 @@
 .map{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(320px,30vw);padding:8px 12px 6px}
 .map svg{display:block;width:100%;height:44px;overflow:visible}
 .map .mt{font-size:13px;font-weight:700;color:var(--mut);text-align:center}
+.map .mh{font-size:14px;font-weight:800;text-align:center;margin-bottom:2px}
+.goal{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12px;font-weight:700;color:var(--mut)}
+.goal span{display:flex;align-items:center;gap:2px;white-space:nowrap}.goal svg{width:14px;height:14px;fill:#f2b705}
+/* level picker: big targets for fingers */
+.lvp{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:16px 18px 18px;border-radius:26px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.lvh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.lvh h2{margin:0;font-size:26px;font-weight:800}.lvh small{color:var(--mut);font-weight:700;font-size:15px}
+.lvh .x{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--mut)}
+.lvg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.lv{min-height:112px;border-radius:20px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;font-weight:800}
+.lv b{font-size:30px;line-height:1}.lv span{font-size:15px;text-align:center;line-height:1.2}.lv .stars svg{width:20px;height:20px}
+.lv:active{transform:scale(.97)}.lv.lock{opacity:.45}.lv.lock svg.i{width:26px;height:26px}
+.free{margin-top:12px;width:100%;height:56px;border-radius:16px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:800}
+.dstars{display:flex;gap:14px;margin:6px 0 2px}.dstars span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mut);opacity:.35;animation:pop .5s ease-out both}
+.dstars svg{width:46px;height:46px;fill:var(--line)}.dstars span.on{opacity:1}.dstars span.on svg{fill:#f2b705}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.board .stars.sm svg{width:15px;height:15px}.board .stars{margin-left:6px}
+@media (max-width:640px){.lvg{grid-template-columns:repeat(2,minmax(0,1fr))}.lv{min-height:96px}}
+@media (prefers-reduced-motion:reduce){.dstars span{animation:none}}
 @media (max-width:1100px){.map{top:calc(max(16px,env(safe-area-inset-top)) + 78px)}}
 @media (max-width:640px){.ratio{white-space:normal}.gears{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.gset button{min-width:40px;height:54px}
 .drive{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 160px)}.map{top:calc(max(16px,env(safe-area-inset-top)) + 128px);width:calc(100% - 24px)}}
@@ -51,10 +69,9 @@
 <header class="top">
 <div><div class="ttl"><a class="rb pan home" href="../index.html" aria-label="回到万物原理馆"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a><h1>自行车</h1><button class="plc pan" id="bPl" aria-label="谁在玩，任务"><i class="dot" id="plD"></i><span id="plN"></span><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h4.5L12 6.5 13.5 2H18l-3.4 7.4A6.5 6.5 0 1 1 9.4 9.4z"/></svg><b id="plM"></b></span></button></div><p class="sub" id="sub"></p></div>
 <div class="tr">
-<div class="modes pan" role="tablist" aria-label="模式">
-<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>玩</button>
-<button data-mode="learn" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>懂</button>
-<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>深</button>
+<div class="modes pan" role="tablist" aria-label="难度">
+<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>小发明家</button>
+<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>大发明家</button>
 </div>
 <button class="rb pan" id="bColor" aria-label="换颜色"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button>
 <button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -88,7 +105,7 @@
 </section>
 <div class="card pan" id="card" hidden>
 <h2><span id="cT"></span><span class="new" id="cN" hidden></span></h2>
-<div class="cb"><button id="cSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="cX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="cb"><button id="cSay" class="ask" aria-label="为什么？听一听"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9v.4"/><path d="M12 17.3v.2"/></svg></button><button id="cX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p id="cD"></p><p class="dp2" id="cE"></p>
 </div>
 <div class="ov pan" id="count" hidden>
@@ -100,9 +117,10 @@
 <div><div class="cl">找一找</div><div class="cn" id="fQ"></div><div class="stars" id="fS"></div></div>
 <div class="cb"><button id="fSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button><button id="fX" aria-label="结束"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 </div>
-<div class="map pan" id="map" hidden><svg id="mapS" viewBox="0 0 300 44" preserveAspectRatio="none"></svg><div class="mt"><b id="mapTm"></b><span id="mapT"></span></div></div>
+<div class="map pan" id="map" hidden><div class="mh" id="lvN"></div><svg id="mapS" viewBox="0 0 300 44" preserveAspectRatio="none"></svg><div class="mt"><b id="mapTm"></b><span id="mapT"></span></div><div class="goal" id="goal" hidden></div></div>
+<div class="lvp pan" id="lvls" hidden><div class="lvh"><div><h2>山路送信</h2><small id="lvS"></small></div><button class="x" id="lvX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="lvg" id="lvG"></div><button class="free" id="lvFree"><svg class="i" viewBox="0 0 24 24"><path d="M2 18c3-1 5-6 8-6s4 4 7 4 3-3 5-3"/></svg>自由骑</button></div>
 <div class="ov pan" id="done" hidden>
-<div><div class="cn" id="dT">到终点啦！</div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dAgain">再骑一次</button><button id="dSwap">换人骑</button><button id="dHome">回车间</button></div></div>
+<div><div class="cn" id="dT">到终点啦！</div><div class="dstars" id="dStars"></div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dNext" hidden>下一关</button><button id="dAgain">再骑一次</button><button id="dSwap">换人骑</button><button id="dLv">选关</button><button id="dHome">回车间</button></div></div>
 </div>
 <div class="toast pan" id="toast" hidden></div>
 </div>
@@ -114,7 +132,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {$,$$,TAU,clamp,mod,ease,esc,CNN,PCOL,ICON,store as cstore,profile,B,mk,onAudio,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh} from '../core/core.js';
+import {$,$$,TAU,clamp,modeOf,mod,ease,esc,CNN,PCOL,ICON,store as cstore,profile,B,mk,onAudio,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh} from '../core/core.js';
 {
 const root=document.documentElement, app=$('#app');
 const P=0.0127, pr=n=>P/(2*Math.sin(Math.PI/n));
@@ -126,9 +144,27 @@ const stp=t=>v(-0.284*t,BY+0.959*t), htp=t=>v(0.49-0.309*t,0.665+0.951*t);
 const lerpA=(a,f)=>{const i=Math.min(Math.floor(f),a.length-1),t=f-i;return a[i]*(1-t)+a[Math.min(i+1,a.length-1)]*t};
 const store=cstore('bike.');
 // the test road
-const MASS=40,MI=20,G=9.8,CRR=0.012,KD=0.12,TMAX=40,PMAX=160,X0=3,XEND=112,XMAP=120,HMAX=3.9;
-const HILLS=[[14,12,1.0],[34,10,-1.0],[52,10,1.3],[59,10,1.3],[66,10,1.3],[80,22,-3.9]],CRESTS=[26,76],DESC=[34,80];
-const S3=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}, hgt=x=>HILLS.reduce((s,[a,l,r])=>s+r*S3((x-a)/l),0);
+const MASS=40,MI=20,G=9.8,CRR=0.012,CMUD=0.13,KD=0.12,TMAX=40,PMAX=160,X0=3;
+const ROAD=[[14,12,1.0],[34,10,-1.0],[52,10,1.3],[59,10,1.3],[66,10,1.3],[80,22,-3.9]];
+// 山路送信: each level is a course (hills = [start, length, rise] in metres), a goal, and its star rules.
+// t = [大发明家, 小发明家] seconds for the second star; the third star is "力气条不变红" unless s3 says otherwise.
+// times come from a simulation of the ride physics (a sensible gear at one pedal turn per second takes about 0.8 of t[0]).
+const LEVELS=[
+{id:'l1',name:'平路送信',goal:'把信送到小卖部！',end:40,hills:[],t:[11,13]},
+{id:'l2',name:'第一个坡',goal:'把信送到坡上的面包房！',end:65,hills:[[18,30,3]],t:[21,26]},
+{id:'l3',name:'长长的下坡',goal:'冲下山坡，把信送到海边！',end:90,hills:[[10,8,1],[30,40,-4]],t:[20,24]},
+{id:'l4',name:'大陡坡',goal:'把信送到山顶的灯塔！',end:60,hills:[[15,30,4.4]],t:[25,30]},
+{id:'l5',name:'一篮苹果',goal:'驮着一篮苹果爬上坡！',end:65,hills:[[18,30,2.4]],cargo:15,t:[25,30]},
+{id:'l6',name:'泥巴路',goal:'穿过泥巴路，去农场送信！',end:70,hills:[[52,10,0.8]],mud:[15,45],t:[25,29]},
+{id:'l7',name:'只准换两次挡',goal:'最多换两次挡，翻过两座坡！',end:90,hills:[[12,26,2.6],[42,14,-2.6],[60,24,3]],t:[25,30],s3:'shift2'},
+{id:'l8',name:'送信大挑战',goal:'翻过所有的坡，送到终点！',end:112,hills:ROAD,t:[28,33]}];
+const FREE={id:'free',end:112,hills:ROAD};
+let C=FREE,HILLS=ROAD,XEND=112,XMAP=120,HMAX=3.9,HMIN=0,CRESTS=[26,76],DESC=[34,80],MUD=null,mass=MASS,inertia=MI;
+const S3=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}, hgt=x=>HILLS.reduce((s,[a,l,r])=>s+r*S3((x-a)/l),0), crr=x=>MUD&&x>MUD[0]&&x<MUD[1]?CMUD:CRR;
+function setCourse(c){C=c;HILLS=c.hills;XEND=c.end;XMAP=c.end+8;MUD=c.mud||null;mass=MASS+(c.cargo||0);inertia=MI+(c.cargo||0)/2;
+const hs=[];for(let x=0;x<=XMAP;x++)hs.push(hgt(x));HMAX=Math.max(...hs);HMIN=Math.min(...hs);
+// a crest = the top of a climb (that is not followed straight away by more climbing); a descent starts where a negative hill does
+CRESTS=[];DESC=[];HILLS.forEach(([a,l,r],i)=>{const nx=HILLS[i+1];if(r<0)DESC.push(a);else if(!(nx&&nx[2]>0&&nx[0]<=a+l+1))CRESTS.push(a+l)})}
 
 /* ---------- words ---------- */
 const INFO={
@@ -145,7 +181,8 @@ cassette:['飞轮','后轮上一叠大大小小的齿轮。链条挂在小齿轮
 rd:['后拨','换挡的时候，后拨把链条推到旁边的齿轮上。下面的两个小轮子会一直把链条绷紧。','上面的导轮把链条对准齿轮；下面的张力轮靠弹簧往后拉，把多出来的链条收起来。所以大齿轮、小齿轮都能用同一条链条。'],
 fd:['前拨','它把链条在牙盘的大盘和小盘之间推来推去。','前拨的两片导链板夹在链条两边。往外推，链条就爬上大盘；往里推，链条就落到小盘。']};
 const T={
-modeplay:'玩模式：随便玩吧！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'深模式：看看齿数、传动比和速度。',
+lvPick:'选一条送信路线吧！',lvDone:'送到啦！',star1:'拿到一颗星！',star2:'拿到两颗星！',star3:'三颗星！太厉害了！',
+modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'大发明家：看看齿数、传动比和速度。',
 up:'换到更快的档：每踩一圈跑得更远，但脚上更费力。',down:'换到更轻松的档：脚上不费力，适合爬坡，但每踩一圈跑得近一些。',
 boomLearn:'点一点任何一个零件，我来告诉你它是做什么的。',boomPlay:'点一点零件，把它装回去。',built:'装好啦！',
 cStart:'只踩一圈，看着黄色反光片，数一数后轮转几圈。',cMore:'换个齿轮，再数一次吧。',
@@ -157,7 +194,7 @@ guessQ:'猜一猜：脚踏转一圈，后轮会转几圈？',calcQ:'算一算：
 record:'新纪录！你比上次更快了！',allTasks:'所有任务都完成啦！你是自行车高手！'};
 const TASKS=[['finish','骑到终点'],['climb','爬上大坡'],['shift2','最多换两次挡，骑到终点'],['nored','力气条一直不变红，骑到终点'],['fast','25 秒内骑到终点'],['speed','下坡超过每小时 40 公里'],['guess','数一数：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 12 个零件']];
 const {MEDAL,CROWN,STAR}=ICON;
-const SUB={play:'随便玩：转脚踏、拆开、骑上路 · 适合 4 岁左右',learn:'有讲解：点零件，听它是做什么的 · 适合 6 岁左右',deep:'看原理：齿数、传动比和力气 · 大孩子和家长'};
+const SUB={play:'随便玩：转脚踏、换挡、骑上路送信 · 想知道为什么，点卡片上的问号',learn:'随便玩：转脚踏、换挡、骑上路送信 · 想知道为什么，点卡片上的问号',deep:'看原理：齿数、传动比和力气'};
 const COLORS=[['红色','#d5372a'],['蓝色','#2463d8'],['黄色','#f0b414'],['绿色','#2f9e5b'],['粉色','#e8679f'],['黑色','#2b2d31']];
 const VOICES={m:['云希','你好，我是云希，我来给你讲自行车。'],f:['晓晓','你好，我是晓晓，我来给你讲自行车。']};
 const fPrompt=n=>`${n}在哪里？点一点它。`, fRight=n=>`对啦，这就是${n}！`, colorLine=c=>`换成${c}啦！`;
@@ -343,27 +380,36 @@ const BYID=Object.fromEntries(parts.map(p=>[p.id,p]));
 
 /* ---------- the test road ---------- */
 const world=new THREE.Group();world.visible=false;scene.add(world);const fog=new THREE.Fog(0xeef7fc,11,34);
-function strip(z0,z1,dy){const xs=[];for(let x=-14;x<=136;x+=0.25)xs.push(x);const n=xs.length,pos=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];
+function strip(z0,z1,dy,x0=-14,x1=XEND+24){const xs=[];for(let x=x0;x<=x1;x+=0.25)xs.push(x);const n=xs.length,pos=new Float32Array(n*6),uv=new Float32Array(n*4),idx=[];
 xs.forEach((x,i)=>{const y=hgt(x)+dy;pos.set([x,y,z0,x,y,z1],i*6);uv.set([x/4,0,x/4,1],i*4);if(i){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}});
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
 const roadTex=canvasTex(512,128,(g,w,h)=>{g.fillStyle='#62656b';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.06})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
 g.fillStyle='#eeeeea';g.fillRect(0,8,w,6);g.fillRect(0,h-14,w,6);g.fillStyle='#f2d24b';g.fillRect(0,h/2-3,w/2,6)});roadTex.wrapS=THREE.RepeatWrapping;
-const road=new THREE.Mesh(strip(-0.8,0.8,0.003),new THREE.MeshStandardMaterial({map:roadTex,roughness:0.92}));
-const grassM=new THREE.MeshStandardMaterial({color:0xa6cc84,roughness:1});
-const grass=new THREE.Mesh(strip(-18,8,-0.004),grassM);road.receiveShadow=grass.receiveShadow=true;world.add(road,grass);
-{let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const n=54,tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.11,1,7),new THREE.MeshStandardMaterial({color:0x7d5f43,roughness:1}),n),
-cw=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true}),n),m=new THREE.Matrix4(),c=new THREE.Color();
-for(let i=0;i<n;i++){const x=-12+i*2.8+rnd()*2.2,z=-5.5-rnd()*15,s=0.9+rnd()*1.1,y=hgt(x);
-m.compose(v(x,y+0.6*s,z),new THREE.Quaternion(),v(s,1.2*s,s));tr.setMatrixAt(i,m);m.compose(v(x,y+1.6*s,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rnd()*3,0)),v(0.85*s,1.05*s,0.85*s));cw.setMatrixAt(i,m);cw.setColorAt(i,c.setHSL(0.27+rnd()*0.07,0.42,0.36+rnd()*0.12))}
-world.add(tr,cw)}
+const mudTex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#6e4b2c';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const l=Math.random();g.fillStyle=l<0.5?`rgba(40,24,10,${0.15+Math.random()*0.2})`:`rgba(160,120,80,${Math.random()*0.18})`;g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,2+Math.random()*7,1+Math.random()*3,0,0,TAU);g.fill()}});mudTex.wrapS=THREE.RepeatWrapping;
+const roadM=new THREE.MeshStandardMaterial({map:roadTex,roughness:0.92}),mudM=new THREE.MeshStandardMaterial({map:mudTex,roughness:1});
+const grassM=new THREE.MeshStandardMaterial({color:0xa6cc84,roughness:1}),trunkM=new THREE.MeshStandardMaterial({color:0x7d5f43,roughness:1}),leafM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.95,flatShading:true});
 const checker=canvasTex(512,96,(g,w,h)=>{const s=24;for(let x=0;x<w;x+=s)for(let y=0;y<h;y+=s){g.fillStyle=((x+y)/s)%2?'#16171a':'#ffffff';g.fillRect(x,y,s,s)}g.fillStyle='#e2412b';g.fillRect(150,14,212,68);g.fillStyle='#fff';g.font='800 50px "PingFang SC","Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('终点',256,49)});
 const chk=canvasTex(64,256,(g,w,h)=>{const s=32;for(let x=0;x<w;x+=s)for(let y=0;y<h;y+=s){g.fillStyle=((x+y)/s)%2?'#16171a':'#ffffff';g.fillRect(x,y,s,s)}});
-{const yf=hgt(XEND),pole=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:0.5}),zb=-1.25;for(const s of[-1,1])world.add(mesh(new THREE.CylinderGeometry(0.04,0.04,2.3,12),pole,v(XEND+1.15+1.25*s,yf+1.15,zb)));
-const ban=mesh(new THREE.BoxGeometry(2.7,0.5,0.05),[pole,pole,pole,pole,new THREE.MeshStandardMaterial({map:checker}),new THREE.MeshStandardMaterial({map:checker})],v(XEND+1.15,yf+2.05,zb));world.add(ban);
-const fl=mesh(new THREE.BoxGeometry(0.5,0.004,1.6),[pole,pole,new THREE.MeshStandardMaterial({map:chk}),pole,pole,pole],v(XEND,yf+0.006,0));fl.receiveShadow=true;world.add(fl);
-world.add(mesh(new THREE.BoxGeometry(0.18,0.004,1.6),new THREE.MeshStandardMaterial({color:0xffffff}),v(X0+0.9,hgt(X0+0.9)+0.006,0)))}
-
+const pole=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:0.5}),banM=new THREE.MeshStandardMaterial({map:checker}),flM=new THREE.MeshStandardMaterial({map:chk}),whiteM=new THREE.MeshStandardMaterial({color:0xffffff});
+const boxM=new THREE.MeshStandardMaterial({color:0x2f9e5b,roughness:0.5}),flagM=new THREE.MeshStandardMaterial({color:0xe2412b,roughness:0.6,side:THREE.DoubleSide});
+const course=new THREE.Group();world.add(course);
+// everything that follows the shape of the land is built again when the course changes
+function buildCourse(){course.traverse(o=>{if(o.geometry)o.geometry.dispose()});course.clear();
+const road=new THREE.Mesh(strip(-0.8,0.8,0.003),roadM),grass=new THREE.Mesh(strip(-18,8,-0.004),grassM);road.receiveShadow=grass.receiveShadow=true;course.add(road,grass);
+if(MUD){const m=new THREE.Mesh(strip(-0.95,0.95,0.006,MUD[0],MUD[1]),mudM);m.receiveShadow=true;course.add(m)}
+{let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;const n=Math.ceil((XEND+38)/2.8),tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07,0.11,1,7),trunkM,n),
+cw=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),leafM,n),m=new THREE.Matrix4(),c=new THREE.Color();
+for(let i=0;i<n;i++){const x=-12+i*2.8+rnd()*2.2,z=-5.5-rnd()*15,s=0.9+rnd()*1.1,y=hgt(x);
+m.compose(v(x,y+0.6*s,z),new THREE.Quaternion(),v(s,1.2*s,s));tr.setMatrixAt(i,m);m.compose(v(x,y+1.6*s,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,rnd()*3,0)),v(0.85*s,1.05*s,0.85*s));cw.setMatrixAt(i,m);cw.setColorAt(i,c.setHSL(0.27+rnd()*0.07,0.42,0.36+rnd()*0.12))}
+course.add(tr,cw)}
+const yf=hgt(XEND),zb=-1.25;for(const s of[-1,1])course.add(mesh(new THREE.CylinderGeometry(0.04,0.04,2.3,12),pole,v(XEND+1.15+1.25*s,yf+1.15,zb)));
+course.add(mesh(new THREE.BoxGeometry(2.7,0.5,0.05),[pole,pole,pole,pole,banM,banM],v(XEND+1.15,yf+2.05,zb)));
+const fl=mesh(new THREE.BoxGeometry(0.5,0.004,1.6),[pole,pole,flM,pole,pole,pole],v(XEND,yf+0.006,0));fl.receiveShadow=true;course.add(fl);
+course.add(mesh(new THREE.BoxGeometry(0.18,0.004,1.6),whiteM,v(X0+0.9,hgt(X0+0.9)+0.006,0)));
+// a mailbox at the finish of a delivery: the letter goes in here
+if(C!==FREE){const mb=new THREE.Group(),y0=hgt(XEND+0.4);mb.add(mesh(new THREE.CylinderGeometry(0.035,0.035,1.0,10),pole,v(0,0.5,0)),mesh(new RoundedBoxGeometry(0.36,0.3,0.26,3,0.04),boxM,v(0,1.12,0)),mesh(new THREE.BoxGeometry(0.2,0.025,0.012),M.dark,v(0,1.18,0.131)));
+const fg=mesh(new THREE.PlaneGeometry(0.16,0.1),flagM,v(0.2,1.3,0.0));mb.add(fg,mesh(new THREE.CylinderGeometry(0.008,0.008,0.24,6),pole,v(0.19,1.2,0)));mb.position.set(XEND+0.4,y0,1.05);mb.traverse(o=>{if(o.isMesh)o.castShadow=true});course.add(mb)}}
 /* ---------- chain update ---------- */
 let fCur=1,rCur=3,crank=0,lastCrank=0,chainT=0,cogPh=0,wPh=0,wVel=6,gTrav=0,auto=false,autoV=0,intro=2.2,effort=0,crVel=0,engT=0,tick=0,exploded=false,view='full',sel=null,count=null,find=null,ride=null,cache={},fingerAcc=0,wf=0;
 const pts=Array.from({length:NL},()=>[0,0,0,0]);
@@ -390,14 +436,14 @@ link(lk2,v(RX-0.006,RW-0.05,0.07),v(pa.J[0]+0.006,pa.J[1]-0.002,zB+0.012),0.0045
 fdc.position.z=zA;link(fdArm,v(stp(0.17).x+0.012,stp(0.17).y,0.016),v(-0.04,fy+0.012,zA),0.003)}
 
 /* ---------- state ---------- */
-const S={mode:'play',fi:1,ri:3,color:store.get('color',0)};
+const S={mode:modeOf(),fi:1,ri:3,color:store.get('color',0)};
 const loadFound=()=>new Set(store.get('found'+profile.cur,profile.cur?[]:store.get('found',[])));
 let found=loadFound();
 
 /* ---------- sounds of the bicycle (the rest comes from the shared core) ---------- */
 onAudio(()=>{B.tick=mk(0.025,t=>((Math.random()*2-1)*0.5+Math.sin(TAU*3200*t)*0.6)*Math.exp(-t*650));
 B.bell=mk(1.5,t=>(Math.sin(TAU*2380*t)*0.55+Math.sin(TAU*3790*t)*0.3+Math.sin(TAU*5520*t)*0.12)*Math.exp(-t*3)*Math.min(1,t*900))});
-const ring=()=>{play(B.bell,0.3);play(B.bell,0.24,1.002,0.17)};
+let rings=0,ticks=0,spun=false;const ring=()=>{play(B.bell,0.3);play(B.bell,0.24,1.002,0.17);if(++rings>=10)K.card('b-odd-bell')};
 
 /* ---------- UI: gears ---------- */
 function glyph(N){const R0=3+N*0.45,ri=R0*0.82,s=TAU/N;let d='';for(let k=0;k<N;k++){const a=k*s,pt=(r,t)=>`${(R0+1+r*Math.cos(t)).toFixed(2)},${(R0+1+r*Math.sin(t)).toFixed(2)}`;d+=(k?'L':'M')+pt(ri,a)+'L'+pt(R0,a+s*0.22)+'L'+pt(R0,a+s*0.5)+'L'+pt(ri,a+s*0.72)}
@@ -409,7 +455,7 @@ function gearUI(){$$('[data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f
 const r=ratio();$('#ratio').textContent=`${FR[S.fi]} 齿 ÷ ${RR[S.ri]} 齿 = ${r.toFixed(2)}：踩 1 圈，后轮转 ${r.toFixed(2)} 圈，前进 ${(r*WC).toFixed(1)} 米`}
 const busy=()=>count&&(count.st==='prep'||count.st==='run');
 function setGear(f,r){if(busy())return;if(count?.st==='done')endCount();if(f===S.fi&&r===S.ri)return;const o=ratio();S.fi=f;S.ri=r;gearUI();clack();if(ride&&ride.started&&!ride.done)ride.shifts++;if(count?.st==='guess')renderGuess();
-if(S.mode==='learn'&&!ride)say(ratio()>o?T.up:T.down)}
+}
 $('#gF').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGear(+b.dataset.f,S.ri)});
 $('#gR').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setGear(S.fi,+b.dataset.r)});
 
@@ -427,13 +473,14 @@ function mark(p,on){for(const{o}of p.objs)o.traverse(m=>{if(!m.isMesh)return;if(
 function flash(p,ms=1500){mark(p,true);setTimeout(()=>{if(sel!==p)mark(p,false)},ms)}
 function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===parts.length)setTimeout(()=>{celebrate();say(T.all,K.award('parts'))},2600);return true}
 /* ---------- players & badges (shared core) ---------- */
-const K=players({id:'bike',tasks:TASKS,allTasks:T.allTasks,rowInfo:p=>p.best!=null?'最好 '+p.best.toFixed(1)+' 秒':'还没骑过',onPlayer:()=>{found=loadFound();if(sel)select(null)}});
+const K=players({id:'bike',tasks:TASKS,allTasks:T.allTasks,rowInfo:p=>`送信星星 ${Object.values(p.s).reduce((a,n)=>a+(+n||0),0)}/${LEVELS.length*3}`,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
 const nm=()=>K.name(profile.cur);
 let cardT=0;
 function select(p,speak=true){if(sel)mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
-$('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
-function speakSel(){if(!sel)return;const[n,a,b]=INFO[sel.id];S.mode==='play'?say(n):say(n,S.mode==='learn'?a:b)}
-$('#cX').onclick=()=>select(null);$('#cSay').onclick=speakSel;
+if(p.id==='frame')setTimeout(()=>K.card('b-frame'),1200);$('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
+function speakSel(){if(!sel)return;say(INFO[sel.id][0])}
+function explain(){if(!sel)return;const[n,a,b]=INFO[sel.id];cardT=0;say(n,S.mode==='deep'?b:a)}
+$('#cX').onclick=()=>select(null);$('#cSay').onclick=explain;
 
 /* ---------- labels ---------- */
 for(const p of parts){const d=document.createElement('div');d.className='lb';d.textContent=INFO[p.id][0];d.onclick=()=>tapPart(p,null);$('#labels').appendChild(d);p.lb=d}
@@ -461,7 +508,7 @@ if(parts.every(q=>q.home)){exploded=false;$('#bExplode').classList.remove('on');
 /* ---------- modes ---------- */
 $$('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
 function setMode(m,user){S.mode=m;app.dataset.mode=m;$('#sub').textContent=SUB[m];$$('.modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
-if(sel)cardT=m==='play'?3:0;if(user){requestAnimationFrame(()=>go(view,0.6));say(T['mode'+m])}}
+if(sel)cardT=m==='play'?3:0;if(ride&&ride.lv)$('#goal').innerHTML=goalHTML(ride.lv);if(user){requestAnimationFrame(()=>go(view,0.6));say(T['mode'+m])}}
 
 /* ---------- counting experiment ---------- */
 $('#bCount').onclick=()=>{if(busy()||count?.st==='guess')return;endFind();if(exploded)explode(false);select(null);
@@ -476,7 +523,7 @@ function runCount(dt){const c=count;c.k+=dt;if(c.st==='guess')return false;
 if(c.st==='prep'){const t=ease(clamp(c.k/1.2,0,1));crank=c.c0+(c.ct-c.c0)*t;wPh=c.w0+(c.wt-c.w0)*t;wVel=0;if(c.k>=2.8){c.st='run';c.k=0;lastCrank=crank;c.cs=crank;c.ws=wPh}return true}
 if(c.st==='run'){const p=clamp(c.k/c.d,0,1);crank=c.cs+TAU*p;const nw=c.ws+TAU*p*c.r;wVel=(nw-wPh)/Math.max(dt,1e-3);wPh=nw;const n=Math.floor(p*c.r+1e-6);
 if(n>c.n){c.n=n;const e=$('#cNum');e.textContent=n;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');BW.rf.material=hiMat(M.amber);setTimeout(()=>BW.rf.material=M.amber,250);say(CNN[n]+'圈！')}
-if(p>=1){c.st='done';c.k=0;$('#cNum').textContent=cnTxt(c.r);const deep=S.mode==='deep',d=Math.abs(c.g-c.r),ok=deep?d<0.051:d<=0.5,near=!deep&&d<1.1;
+if(p>=1){c.st='done';c.k=0;K.card('b-gear');$('#cNum').textContent=cnTxt(c.r);const deep=S.mode==='deep',d=Math.abs(c.g-c.r),ok=deep?d<0.051:d<=0.5,near=!deep&&d<1.1;
 $('#cSub').textContent=(deep?`${FR[S.fi]} ÷ ${RR[S.ri]} = ${c.r.toFixed(2)} 圈 · `:'')+`你${deep?'算':'猜'}的是 ${c.g} 圈 · `+(ok?(deep?'算对啦！':'猜对啦！'):near?'很接近！':'再想想');
 const vl=deep?(ok?T.cRight:T.cWrong):(ok?T.gRight:near?T.gNear:T.gOff),al=ok?K.award('guess'):null;if(ok)play(B.chime,0.3);
 setTimeout(()=>say(resLine(c.r),vl,al,S.mode==='learn'?T.cMore:''),600)}return true}
@@ -497,46 +544,87 @@ $('#fX').onclick=endFind;$('#fSay').onclick=()=>find&&say(fPrompt(INFO[find.list
 
 /* ---------- ride on the road ---------- */
 const mapS=$('#mapS');
-const mx=x=>(x/XMAP*300).toFixed(1),my=x=>(38-hgt(x)/HMAX*26).toFixed(1);
-{let ln='';for(let x=0;x<=XMAP;x+=1)ln+=`${x?'L':'M'}${mx(x)},${my(x)}`;const d=`M0,44L${ln.slice(1)}L300,44Z`,fx0=mx(XEND),fy0=+my(XEND);
-mapS.innerHTML=`<path d="${d}" fill="var(--line)"/><path d="${ln}" fill="none" stroke="var(--mut)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${fx0},${fy0}V${fy0-18}l12,4l-12,4" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle id="mDot" r="6" fill="var(--acc)" stroke="#fff" stroke-width="2"/>`}
+const mx=x=>(x/XMAP*300).toFixed(1),my=x=>(38-(hgt(x)-HMIN)/((HMAX-HMIN)||1)*26).toFixed(1);
+function drawMap(){let ln='';for(let x=0;x<=XMAP;x+=1)ln+=`${x?'L':'M'}${mx(x)},${my(x)}`;const d=`M0,44L${ln.slice(1)}L300,44Z`,fx0=mx(XEND),fy0=+my(XEND);
+let mud='';if(MUD){let m='';for(let x=MUD[0];x<=MUD[1];x+=1)m+=`${x>MUD[0]?'L':'M'}${mx(x)},${my(x)}`;mud=`<path d="${m}" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}
+mapS.innerHTML=`<path d="${d}" fill="var(--line)"/><path d="${ln}" fill="none" stroke="var(--mut)" stroke-width="2" vector-effect="non-scaling-stroke"/>${mud}<path d="M${fx0},${fy0}V${fy0-18}l12,4l-12,4" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle id="mDot" r="6" fill="var(--acc)" stroke="#fff" stroke-width="2"/>`}
 function placeBike(x){const xr=x+RX,xf=x+FX,th=Math.atan2(hgt(xf)-hgt(xr),FX-RX);bike.rotation.z=th;bike.position.set(xr-RX*Math.cos(th),hgt(xr)-RX*Math.sin(th),0);return th}
-function startRide(){endFind();endCount();select(null);exploded=false;parts.forEach(p=>{p.home=true;p.e=0;p.delay=0});$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';
-ride={x:X0,v:0,t:0,vmax:0,done:false,stuckT:0,hintT:-9,stuckOn:-1,crest:0,desc:0,th:0,started:false,shifts:0,red:false};toast(`${nm()} 来骑`);wVel=0;intro=0;auto=false;
+
+/* ---------- 山路送信: pick a level ---------- */
+const isBig=()=>S.mode==='deep',LS=()=>K.P[profile.cur].s,lvOpen=i=>i===0||(+LS()[LEVELS[i-1].id]||0)>0;
+const starRow=(n,cls='')=>[0,1,2].map(k=>STAR.replace('<svg',`<svg class="${k<n?'on':''} ${cls}"`)).join('');
+const LOCK='<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+function renderLevels(){const st=LS();$('#lvG').innerHTML=LEVELS.map((L,i)=>lvOpen(i)?`<button class="lv" data-l="${i}"><b>${i+1}</b><span>${L.name}</span><i class="stars">${starRow(+st[L.id]||0)}</i></button>`:`<button class="lv lock" data-l="${i}" aria-label="第 ${i+1} 关，还没解锁"><b>${i+1}</b>${LOCK}</button>`).join('');
+$('#lvS').textContent=`${nm()} 的星星：${Object.values(st).reduce((a,n)=>a+(+n||0),0)} / ${LEVELS.length*3}`}
+function pickLevel(){if(ride)endRide(true);endFind();endCount();select(null);renderLevels();$('#lvls').hidden=false;$('#bRide').classList.add('on');say(T.lvPick)}
+function closeLevels(){$('#lvls').hidden=true;if(!ride)$('#bRide').classList.remove('on')}
+$('#lvG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.l;if(!lvOpen(i)){play(B.bonk,0.25);return}closeLevels();startRide(LEVELS[i])});
+$('#lvFree').onclick=()=>{closeLevels();startRide(FREE)};$('#lvX').onclick=closeLevels;
+
+/* ---------- ride on the road ---------- */
+// the basket of apples for level 5 sits on a rack over the back wheel
+const basket=new THREE.Group();{const wk=new THREE.MeshStandardMaterial({color:0xb07d45,roughness:0.85}),ap=new THREE.MeshStandardMaterial({color:0xd63a2a,roughness:0.45});
+basket.add(mesh(new RoundedBoxGeometry(0.3,0.15,0.24,2,0.02),wk,v(RX-0.02,RW+0.42,0)),mesh(new THREE.BoxGeometry(0.34,0.012,0.12),M.dark,v(RX-0.02,RW+0.34,0)),tube(v(RX,RW,0.06),v(RX-0.02,RW+0.34,0.05),0.005,0.005,M.dark),tube(v(RX,RW,-0.06),v(RX-0.02,RW+0.34,-0.05),0.005,0.005,M.dark),tube(v(RX-0.02,RW+0.34,0),v(-0.2,0.62,0),0.005,0.005,M.dark));
+[[-0.08,0.05],[0,-0.06],[0.08,0.04],[-0.03,0.0],[0.05,-0.05]].forEach(([dx,dz],i)=>basket.add(mesh(new THREE.SphereGeometry(0.04,16,12),ap,v(RX-0.02+dx,RW+0.51+(i%2)*0.015,dz))));
+basket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noPick=true}});basket.visible=false;bike.add(basket)}
+function startRide(c=C){endFind();endCount();select(null);$('#lvls').hidden=true;exploded=false;parts.forEach(p=>{p.home=true;p.e=0;p.delay=0});$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';
+if(c!==C||!course.children.length){setCourse(c);buildCourse();drawMap()}basket.visible=!!c.cargo;
+ride={x:X0,v:0,t:0,vmax:0,done:false,stuckT:0,stuckN:0,hintT:-9,stuckOn:-1,crest:0,desc:0,th:0,started:false,shifts:0,red:false,lv:c===FREE?null:c,mudOk:false};
+toast(`${nm()} 来骑`);wVel=0;intro=0;auto=false;
 world.visible=true;scene.fog=fog;ground.visible=grid.visible=false;app.classList.add('ride');$('#map').hidden=false;$('#done').hidden=true;$('#bRide').classList.add('on');$('#bRide span').textContent='回车间';
-ride.th=placeBike(ride.x);lastBP.copy(bike.position);const to=pose('ride');cam.position.copy(to.p).add(v(0,0.6,1.2));ctl.target.copy(to.t);go('ride',1.2);say(T['r'+S.mode])}
-function endRide(){if(!ride)return;ride=null;const off=bike.position.clone();cam.position.sub(off);ctl.target.sub(off);tw=null;bike.position.set(0,0,0);bike.rotation.z=0;lastBP.set(0,0,0);scene.fog=null;world.visible=false;ground.visible=grid.visible=true;app.classList.remove('ride');$('#map').hidden=true;$('#done').hidden=true;
-$('#bRide').classList.remove('on');$('#bRide span').textContent='骑上路';$('#bF').classList.remove('over');go('full',1)}
-$('#bRide').onclick=()=>ride?endRide():startRide();$('#dAgain').onclick=startRide;$('#dHome').onclick=endRide;$('#dSwap').onclick=()=>{K.setPlayer(1-profile.cur);startRide()};
-function finishRide(r){celebrate();ring();const p=K.P[profile.cur],t=+r.t.toFixed(1),had=p.best!=null,rec=!had||t<p.best;if(rec){p.best=t;K.save();K.plUI()}
-const als=[K.award('finish'),r.shifts<=2?K.award('shift2'):null,r.red?null:K.award('nored'),t<=25?K.award('fast'):null].filter(Boolean);say(rec&&had?T.record:T.finish,...als);
-$('#dT').textContent=rec&&had?'新纪录！':'到终点啦！';$('#dSub').textContent=`${nm()} 用了 ${t.toFixed(1)} 秒`+(S.mode==='deep'?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:'');
-const rows=K.P.map((q,i)=>[q,i]).sort((a,b)=>(a[0].best??1e9)-(b[0].best??1e9));$('#dBoard').innerHTML=rows.map(([q,i],k)=>`<div><i class="dot" style="background:${PCOL[i]}"></i>${esc(K.name(i))}${k===0&&q.best!=null&&rows[1][0].best!=null?CROWN:''}<b>${q.best!=null?'最好 '+q.best.toFixed(1)+' 秒':'还没骑过'}</b></div>`).join('');
+$('#lvN').textContent=ride.lv?`第 ${LEVELS.indexOf(c)+1} 关 · ${c.name}`:'自由骑';$('#goal').innerHTML=ride.lv?goalHTML(c):'';$('#goal').hidden=!ride.lv;
+ride.th=placeBike(ride.x);lastBP.copy(bike.position);const to=pose('ride');cam.position.copy(to.p).add(v(0,0.6,1.2));ctl.target.copy(to.t);go('ride',1.2);
+say(ride.lv?c.goal:T['r'+S.mode])}
+const tStar=L=>L.t[isBig()?0:1],s3Text=L=>L.s3==='shift2'?'最多换两次挡':'力气条不变红';
+function goalHTML(L){return`<span>${STAR}到终点</span><span>${STAR}${tStar(L)} 秒内</span><span>${STAR}${s3Text(L)}</span>`}
+function endRide(quiet){if(!ride)return;ride=null;const off=bike.position.clone();cam.position.sub(off);ctl.target.sub(off);tw=null;bike.position.set(0,0,0);bike.rotation.z=0;lastBP.set(0,0,0);scene.fog=null;world.visible=false;ground.visible=grid.visible=true;app.classList.remove('ride');$('#map').hidden=true;$('#done').hidden=true;
+basket.visible=false;$('#bRide').classList.remove('on');$('#bRide span').textContent='骑上路';$('#bF').classList.remove('over');if(!quiet)go('full',1)}
+$('#bRide').onclick=()=>ride?endRide():$('#lvls').hidden?pickLevel():closeLevels();
+$('#dAgain').onclick=()=>startRide(C);$('#dHome').onclick=()=>endRide();$('#dSwap').onclick=()=>{K.setPlayer(1-profile.cur);startRide(C)};
+$('#dLv').onclick=pickLevel;$('#dNext').onclick=()=>{const i=LEVELS.indexOf(C);if(LEVELS[i+1]&&lvOpen(i+1))startRide(LEVELS[i+1]);else pickLevel()};
+function finishRide(r){celebrate();ring();const t=+r.t.toFixed(1),als=[K.award('finish')];
+if(C===FREE||C.id==='l8'){if(r.shifts<=2)als.push(K.award('shift2'));if(!r.red)als.push(K.award('nored'));if(t<=25)als.push(K.award('fast'))}
+if(C.cargo)K.card('b-cargo');
+let head,sub=`${nm()} 用了 ${t.toFixed(1)} 秒`+(isBig()?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:''),rows;
+if(r.lv){const L=r.lv,ok2=t<=tStar(L),ok3=L.s3==='shift2'?r.shifts<=2:!r.red,n=1+ok2+ok3,res=K.stars(L.id,n,t);
+head=res.rec&&res.had?'新纪录！':T.lvDone;$('#dStars').innerHTML=[[1,'到终点'],[ok2,`${tStar(L)} 秒内`],[ok3,s3Text(L)]].map(([on,w],k)=>`<span class="${on?'on':''}" style="animation-delay:${0.25+k*0.35}s">${STAR}<small>${w}</small></span>`).join('');
+[0,1,2].forEach(k=>k<n&&setTimeout(()=>play(B.chime,0.25,1+k*0.25),400+k*350));
+say(res.rec&&res.had?T.record:T.lvDone,T['star'+n],...als.filter(Boolean));
+rows=K.P.map((q,i)=>[q.t[L.id],i,+q.s[L.id]||0]);const nx=LEVELS[LEVELS.indexOf(L)+1];$('#dNext').hidden=!nx||!lvOpen(LEVELS.indexOf(L)+1)}
+else{const p=K.P[profile.cur],had=p.best!=null,rec=!had||t<p.best;if(rec){p.best=t;K.save();K.plUI()}head=rec&&had?'新纪录！':'到终点啦！';say(rec&&had?T.record:T.finish,...als.filter(Boolean));
+rows=K.P.map((q,i)=>[q.best,i,-1]);$('#dStars').innerHTML='';$('#dNext').hidden=true}
+$('#dT').textContent=head;$('#dSub').textContent=sub;rows.sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));
+$('#dBoard').innerHTML=rows.map(([b,i,n],k)=>`<div><i class="dot" style="background:${PCOL[i]}"></i>${esc(K.name(i))}${k===0&&b!=null&&rows[1][0]!=null?CROWN:''}${n>=0?`<i class="stars sm">${starRow(n)}</i>`:''}<b>${b!=null?'最好 '+b.toFixed(1)+' 秒':'还没骑过'}</b></div>`).join('');
 $('#done').hidden=false;$('#map').hidden=true}
 function rideStep(dt){const r=ride,rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),k=rA/rB*RW;
 wf+=((auto?TAU:fingerAcc/Math.max(dt,1e-3))-wf)*(1-Math.exp(-dt*8));fingerAcc=0;
-const sn=Math.sin(r.th),Fres=MASS*G*sn+(Math.abs(r.v)>0.02?Math.sign(r.v)*MASS*G*CRR:0)+KD*r.v*Math.abs(r.v);
+const sn=Math.sin(r.th),Fres=mass*G*sn+(Math.abs(r.v)>0.02?Math.sign(r.v)*mass*G*crr(r.x):0)+KD*r.v*Math.abs(r.v);
 const ped=wf>0.6&&!r.done;let wc=0,stuck=false;r.req=0;
-if(ped){const vt=wf*k,Ft=TMAX/k,a=(Math.min(Ft,PMAX/Math.max(r.v,0.5))-Fres)/MI;r.req=Math.max(0,Fres)/Ft;
+if(ped){const vt=wf*k,Ft=TMAX/k,a=(Math.min(Ft,PMAX/Math.max(r.v,0.5))-Fres)/inertia;r.req=Math.max(0,Fres)/Ft;
 if(r.v<vt-0.01){if(Ft>=Fres){r.v=clamp(r.v+a*dt,0,vt);wc=r.v/k}else{stuck=true;r.v=Math.max(0,r.v+a*dt);wc=r.v/k+(r.v<0.05?Math.sin(time*22)*0.25:0)}}
-else{r.v-=Fres/MASS*dt;wc=wf}}
-else{r.v-=Fres/MASS*dt;if(r.done)r.v*=Math.exp(-4*dt);wc=r.v<0?r.v/k:0}
+else{r.v-=Fres/mass*dt;wc=wf}}
+else{r.v-=Fres/mass*dt;if(r.done)r.v*=Math.exp(-4*dt);wc=r.v<0?r.v/k:0}
 r.v=clamp(r.v,-1.5,14);r.x+=r.v*Math.cos(r.th)*dt;if(r.x<0.5){r.x=0.5;r.v=Math.max(0,r.v)}
 crank+=wc*dt;wVel=r.v/RW;wPh+=wVel*dt;r.th=placeBike(r.x);
 if(!r.started&&r.v>0.05)r.started=true;
 if(!r.done&&r.started){r.t+=dt;r.vmax=Math.max(r.vmax,r.v);if(r.v*3.6>=40&&!K.has('speed'))say(K.award('speed'))}
-// hints & milestones
+// discovery cards: things a child finds out by riding
+const g=Math.tan(r.th)*100,kmh=r.v*3.6;
+if(!r.done){if(ped&&kmh>=25&&ratio()>=3&&Math.abs(g)<3)K.card('b-high');if(!ped&&r.v>6&&g<-3)K.card('b-coast');if(r.v<-0.3)K.card('b-odd-back');
+if(MUD&&!r.mudOk&&r.x>MUD[1]){r.mudOk=true;K.card('b-mud')}}
+// hints & milestones: 小发明家 hears a hint the first time the bike gets stuck, 大发明家 only from the second time (the gears wiggle every time)
 r.stuckT=stuck&&r.v<0.4?r.stuckT+dt:0;
-if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckOn=r.x<CRESTS[0]?0:1;say(S.mode==='deep'?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
-if(r.crest<2&&r.x>CRESTS[r.crest]){const al=r.crest===1?K.award('climb'):null;if(al||r.stuckOn===r.crest||S.mode!=='deep'){say(T.climbed,al);burst(innerWidth/2,innerHeight*0.4,40);play(B.chime,0.25)}r.crest++}
-if(r.desc<2&&r.x>DESC[r.desc]+1){if(r.desc===0&&S.mode!=='deep')say(S.mode==='play'?T.dplay:T.dlearn);r.desc++}
+if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckN++;r.stuckOn=r.x<(CRESTS[0]??1e9)?0:1;if(ratio()>=3.5)K.card('b-odd-stuck');if(!isBig()||r.stuckN>1)say(isBig()?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
+if(r.crest<CRESTS.length&&r.x>CRESTS[r.crest]){const last=r.crest===CRESTS.length-1,al=(C===FREE||C.id==='l8')&&last?K.award('climb'):null;if(ratio()<=1.5)K.card('b-low');
+if(al||r.stuckOn===r.crest||!isBig()){say(T.climbed,al);burst(innerWidth/2,innerHeight*0.4,40);play(B.chime,0.25)}r.crest++}
+if(r.desc<DESC.length&&r.x>DESC[r.desc]+1){if(r.desc===0&&!isBig())say(T.dplay);r.desc++}
 if(!r.done&&r.x>=XEND){r.done=true;finishRide(r)}
 const dot=$('#mDot');dot.setAttribute('cx',mx(Math.min(r.x,XMAP)));dot.setAttribute('cy',my(r.x));
-const g=Math.tan(r.th)*100;$('#mapTm').textContent=`${nm()} ${r.t.toFixed(1)} 秒`;$('#mapT').textContent=S.mode==='deep'?`坡度 ${g.toFixed(0)}% · 还有 ${Math.max(0,XEND-r.x).toFixed(0)} 米`:S.mode==='learn'?(g>3?'上坡':g<-3?'下坡':'平路'):''}
+$('#mapTm').textContent=`${r.t.toFixed(1)} 秒`;$('#mapT').textContent=isBig()?`坡度 ${g.toFixed(0)}% · 还有 ${Math.max(0,XEND-r.x).toFixed(0)} 米`:(g>3?'上坡':g<-3?'下坡':MUD&&r.x>MUD[0]&&r.x<MUD[1]?'泥巴路':'平路')}
 
 /* ---------- pedal dial ---------- */
 const dial=$('#dial');
-crankDial(dial,{begin:()=>{if(busy()||count?.st==='guess')return false;endCount();intro=0},delta:d=>{if(count&&count.st!=='done')return;if(ride)fingerAcc+=d;else crank+=d},auto:b=>{auto=b;if(b)intro=0}});
+crankDial(dial,{begin:()=>{if(busy()||count?.st==='guess')return false;endCount();intro=0;spun=true},delta:d=>{if(count&&count.st!=='done')return;if(ride)fingerAcc+=d;else crank+=d},auto:b=>{auto=b;if(b)intro=0}});
 
 /* ---------- tapping the bike ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let tp=null;
@@ -566,7 +654,7 @@ const rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),dC=crank-lastCrank;las
 const dS=dC*rA,dCog=dS/rB;chainT+=dS;cogPh+=dCog;const cogV=dCog/Math.max(dt,1e-3);crVel+=(dC/Math.max(dt,1e-3)-crVel)*(1-Math.exp(-dt*6));
 if(!ride&&!counting){if(cogV>wVel+0.01&&dC>0){wVel=cogV;wPh+=dCog;engT=0.25}else{engT-=dt;wVel*=Math.exp(-0.16*dt);if(wVel<0.03)wVel=0;wPh+=wVel*dt}}
 else if(counting)engT=0.25;else engT=(wf>0.6&&cogV>=wVel-0.05)?0.25:engT-dt;
-if(engT<0&&wVel-cogV>0.8){tick+=(wVel-cogV)/TAU*18*dt;let n=0;while(tick>=1&&n<3){tick--;n++;play(B.tick,0.11,0.9+Math.random()*0.2)}if(tick>3)tick=0}
+if(engT<0&&wVel-cogV>0.8){tick+=(wVel-cogV)/TAU*18*dt;let n=0;while(tick>=1&&n<3){tick--;n++;play(B.tick,0.11,0.9+Math.random()*0.2);if(spun&&++ticks===40)K.card('b-click')}if(tick>3)tick=0}
 gTrav+=wVel*RW*dt;
 // meters
 const req=ride?ride.req:((engT>0&&dC>0)?0.12+0.88*(ratio()-1)/(4.2-1):0);effort+=(req-effort)*(1-Math.exp(-dt*4));
@@ -594,10 +682,10 @@ if(wv.z>1){p.lb.classList.remove('on');continue}p.lb.classList.add('on');p.lb.st
 if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)}
 requestAnimationFrame(frame)}
 
-function allLines(){const L=[...Object.values(T),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
+function allLines(){const L=[...Object.values(T),...LEVELS.map(l=>l.goal),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
 for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__bike={lines:allLines,hash:hsh,pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
-function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','learn','deep'].includes(d.mode))S.mode=d.mode;}
+window.__bike={lines:allLines,hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
+function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','deep'].includes(d.mode))S.mode=d.mode;}
 setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,fi:S.fi,ri:S.ri}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

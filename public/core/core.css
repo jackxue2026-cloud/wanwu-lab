@@ -93,7 +93,7 @@ h1{margin:0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02e
 .card p{margin:0;grid-column:1/-1;font-size:17px;line-height:1.6;padding-right:8px}
 .card .dp2{color:var(--mut);font-size:16px;display:none}
 [data-mode=deep] .card .dp2{display:block}
-[data-mode=play] .card p{display:none}
+[data-mode=play] .card .dp2{display:none}
 .cb{display:flex;gap:2px}
 .cb button,.ov .x{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
 .ov{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 14px 12px 16px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.10)}
@@ -148,3 +148,6 @@ h1,.sub,.plc .md{display:none}.plc{height:44px}.pop.pl{left:12px;top:calc(max(16
 #app.finding .drive,#app.counting .drive,#app.finding .loads,#app.counting .loads,#app.finding .gears{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dial.fresh .dp,.cn.bump{animation:none}}
+
+/* the "why?" button on a part card: explanations only when asked */
+.cb button.ask{color:#fff;background:var(--acc);border-radius:50%}
