@@ -69,3 +69,15 @@ cv.addEventListener('pointerdown',e=>{tp=e.isPrimary?{x:e.clientX,y:e.clientY,t:
 cv.addEventListener('pointerup',e=>{if(!tp||!e.isPrimary)return;const ok=Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<10&&performance.now()-tp.t<500;tp=null;if(!ok)return;
 const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
 const h=ray.intersectObjects(targets(),true).find(x=>x.object.visible&&!x.object.userData.noPick);hit(h?h.object:null,e)})}
+
+/* ---------- free camera: pan with two fingers or the right mouse button, zoom towards the finger or pointer ----------
+   the look-at point is kept within `radius` of center() so the exhibit can't be lost; a "回到全貌" button appears once the child moves the camera */
+export function freeCam(ctl,{center,radius,reset}){
+Object.assign(ctl,{enablePan:true,screenSpacePanning:true,zoomToCursor:true,panSpeed:0.9});
+const b=document.createElement('button');b.className='recenter pan';b.hidden=true;b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/></svg><span>回到全貌</span>';
+(document.getElementById('app')||document.body).appendChild(b);
+let user=false;ctl.addEventListener('start',()=>{user=true});ctl.addEventListener('end',()=>{if(user)b.hidden=false;user=false});
+b.addEventListener('click',()=>{b.hidden=true;reset()});
+const c0=new THREE.Vector3(),d=new THREE.Vector3();
+ctl.addEventListener('change',()=>{c0.copy(center());d.subVectors(ctl.target,c0);const L=d.length();if(L>radius){const k=radius/L;d.multiplyScalar(k).add(c0);const shift=d.sub(ctl.target);ctl.target.add(shift);ctl.object.position.add(shift)}});
+return{hide(){b.hidden=true}}}

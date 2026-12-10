@@ -132,6 +132,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {freeCam} from '../core/stage.js';
 import {$,$$,TAU,clamp,modeOf,mod,ease,esc,CNN,PCOL,ICON,store as cstore,profile,B,mk,onAudio,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh} from '../core/core.js';
 {
 const root=document.documentElement, app=$('#app');
@@ -494,6 +495,7 @@ function pose(name){const V=VIEWS[name],f=free(),fh=Math.max(0.3,(f.b-f.t)/f.H),
 const dist=Math.max(V.h/2/(tv*fh),V.w*(cam.aspect<0.8&&name==='boom'?1.18:1)/2/(tv*cam.aspect))*1.05,dir=v(...V.d).normalize(),t=v(...V.t).add(bike.position);t.y-=2*dist*tv*off;return{p:t.clone().addScaledVector(dir,dist),t}}
 let tw=null;
 function go(name,dur=0.9){view=name;const to=pose(name);tw={k:0,d:dur,p0:cam.position.clone(),t0:ctl.target.clone(),p1:to.p,t1:to.t};$('#bView span').textContent=name==='near'?'全车':'近看'}
+freeCam(ctl,{center:()=>v(0.1,0.45,0).add(bike.position),radius:1.3,reset:()=>go(view,0.7)});
 $('#bView').onclick=()=>go(view==='near'?(ride?'ride':exploded?'boom':'full'):'near');
 ctl.addEventListener('start',()=>{tw=null});
 

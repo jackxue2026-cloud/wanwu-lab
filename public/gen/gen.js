@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {$,$$,TAU,clamp,modeOf,mod,ease,CNN,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh,onTheme} from '../core/core.js';
-import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper} from '../core/stage.js';
+import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper,freeCam} from '../core/stage.js';
 {
 const root=document.documentElement,app=$('#app'),store=cstore('gen.');
 /* ---------- the machine in numbers ---------- */
@@ -287,6 +287,7 @@ const FULL={t:[0.19,0.1,0.0],d:[0.05,0.5,1],w:1.3,h:0.4},FULLP={t:[0.17,0.1,0.0]
 const VIEWS={get full(){return cam.aspect<0.62?FULLP:FULL},near:{t:[0.01,0.125,-0.06],d:[0.8,0.75,-0.75],w:0.34,h:0.24},get boom(){return cam.aspect<0.62?BOOMP:BOOM},thumb:{t:[0.17,0.1,0.0],d:[-0.42,0.62,1],w:1.24,h:0.5}};
 const free=()=>freeBand([$('.top'),$('#find'),$('#count')],[$('.loads'),$('.drive')],$('.tools'),[$('.tools')]);
 const F=framer(cam,ctl,VIEWS,free);
+freeCam(ctl,{center:()=>v(0,0.1,0),radius:0.7,reset:()=>F.go(F.view,0.7)});
 $('#bView').onclick=()=>{F.go(F.view==='near'?(exploded?'boom':'full'):'near');viewUI()};
 const viewUI=()=>$('#bView span').textContent=F.view==='near'?'全部':'近看';
 

@@ -151,3 +151,8 @@ h1,.sub,.plc .md{display:none}.plc{height:44px}.pop.pl{left:12px;top:calc(max(16
 
 /* the "why?" button on a part card: explanations only when asked */
 .cb button.ask{color:#fff;background:var(--acc);border-radius:50%}
+/* "回到全貌": appears after the child pans or zooms the 3D view */
+.recenter{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(max(16px,env(safe-area-inset-top)) + 76px);height:52px;padding:0 18px;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.recenter[hidden]{display:none}
+#app.ride .recenter{top:calc(max(16px,env(safe-area-inset-top)) + 150px)}
+@media (max-width:640px){.recenter{top:calc(max(16px,env(safe-area-inset-top)) + 128px)}}

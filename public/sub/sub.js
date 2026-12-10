@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {$,$$,TAU,clamp,modeOf,ease,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,soundPanel,players,taskLine,hsh,onTheme} from '../core/core.js';
-import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper} from '../core/stage.js';
+import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper,freeCam} from '../core/stage.js';
 {
 const app=$('#app'),store=cstore('sub.');
 /* ---------- the model in numbers (grams, millilitres, metres) ---------- */
@@ -264,6 +264,7 @@ const FULL={t:[0.06,0.235,0],d:[0,0.2,1],w:1.34,h:0.47},FULLP={t:[0.03,0.25,0],d
 const VIEWS={get full(){return cam.aspect<0.62?FULLP:FULL},get near(){return{t:[SX+0.01,visY(),0],d:[0.22,0.22,1],w:0.46,h:0.22}},get boom(){return cam.aspect<0.62?BOOMP:BOOM},thumb:{t:[0.04,0.24,0],d:[-0.32,0.3,1],w:1.26,h:0.54}};
 const free=()=>freeBand([$('.top'),$('#find'),$('#guess')],[$('.loads'),$('.drive')],$('.tools'),[$('.tools')]);
 const F=framer(cam,ctl,VIEWS,free);let dragging=false;ctl.addEventListener('start',()=>dragging=true);ctl.addEventListener('end',()=>dragging=false);
+freeCam(ctl,{center:()=>v(0,0.25,0),radius:0.8,reset:()=>F.go(F.view,0.7)});
 $('#bView').onclick=()=>{F.go(F.view==='near'?(exploded?'boom':'full'):'near');viewUI()};
 const viewUI=()=>$('#bView span').textContent=F.view==='near'?'全部':'近看';
 
