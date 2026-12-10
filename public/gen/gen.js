@@ -26,7 +26,7 @@ bulb:['灯泡','电流通过细细的灯丝，灯丝变得很烫，就发光了�
 fan:['小风扇','风扇里有个电动机。电动机和发电机很像，只是反过来：用电，变成转动。','电动机里也有磁铁和线圈。直流电让它一直往一个方向转；交流电变得太快，它只能抖。'],
 wire:['导线','电沿着导线跑：从发电机跑到灯泡，再跑回来，形成一个圈，这叫电路。','导线里面是铜，外面包着塑料。电路断开任何一处，灯都会灭。小亮点表示电流流动的方向。']};
 const T={
-modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我来告诉你电是怎么来的。',modedeep:'大发明家：看看电压、电流和功率。',
+modeplay:'简单模式，出发！',modelearn:'懂模式：点一点零件，我来告诉你电是怎么来的。',modedeep:'进阶模式：看看电压、电流和功率。',
 lit:'灯亮了！这电是你自己摇出来的。',litDeep:'灯亮了！你手上的力气，变成了电，又变成了光。',faster:'摇得越快，灯就越亮。',
 noLoad:'灯都关着呢。按下面的开关，把灯打开。',openDeep:'没有接通用电器，电路是断开的，没有电流，所以摇起来特别轻松。',
 heavy:'开的灯越多，摇起来越费劲。因为每一盏灯，都要用你的力气。',stuck:'太费劲啦，摇不动！关掉几盏灯试试。',three:'三盏灯都亮啦！点亮更多的灯，需要更大的力气。',
@@ -250,7 +250,7 @@ const S={mode:modeOf(),ac:store.get('ac',true),on:store.get('on',[true,false,fal
 if(!Array.isArray(S.on)||S.on.length!==4)S.on=[true,false,false,false];
 let testW=null,th=0,w=0,tha=0,wa=0,wf=0,fingerAcc=0,holding=false,auto=false,effort=0,over=false,needLoad=0,tau=0,phi=0,phiV=0,wF=0,thF=0,magK=0,exploded=false,sel=null,count=null,find=null,cardT=0,intro=1.6,quietT=2.8,time=0,E=0,Vl=0;
 const sm={V2:0,I2:0,P:0,Ph:0,wa:0};
-const loadFound=()=>new Set(store.get('found'+profile.cur,[]));let found=loadFound();
+const loadFound=()=>new Set(store.get('found0',[]));let found=loadFound();
 const ev={lit:false,bright:false,three:false,heavy:false,stuckT:0,stuckAt:-99,noLoadT:0,noLoadAt:-99,magT:0,brokeAt:-99,fanACT:0,fanACsaid:false,acc:0};
 
 /* ---------- sound: the whirr of the belt and coil ---------- */
@@ -259,7 +259,7 @@ onAudio(a=>{B.pop=mk(0.25,t=>((Math.random()*2-1)*0.9*Math.exp(-t*40)+Math.sin(T
 const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=60;f.type='lowpass';f.frequency.value=500;f.Q.value=0.7;g.gain.value=0;o.connect(f).connect(g).connect(master);o.start();hum={o,f,g}});
 
 /* ---------- players, sound popover ---------- */
-const KIT=players({id:'gen',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
+const KIT=players({id:'gen',tasks:TASKS,allTasks:T.allTasks});
 const award=id=>KIT.award(id);
 const voiceUI=soundPanel(VOICES);
 
@@ -275,7 +275,7 @@ $$('[data-ac]').forEach(b=>b.onclick=()=>{const a=b.dataset.ac==='1';if(a===S.ac
 function fixBulb(k){const b=bulbs[k];b.blown=false;b.T=0;b.over=0;b.warn=false;b.fil.visible=true;b.glassM.color.set(0xffffff);b.glassM.opacity=0.22;clack();loadsUI();say(T.fixed)}
 
 /* ---------- selection & card ---------- */
-function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
+function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found0',[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
 function select(p,speak=true){if(sel)PK.mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}PK.mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 $('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${PK.parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
 function speakSel(){if(!sel)return;say(INFO[sel.id][0])}

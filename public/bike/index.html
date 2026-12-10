@@ -67,17 +67,17 @@
 <canvas id="fx"></canvas>
 <div class="load" id="load"><div>正在把自行车推进车间…<small id="lmsg">第一次打开需要几秒钟</small></div></div>
 <header class="top">
-<div><div class="ttl"><a class="rb pan home" href="../index.html" aria-label="回到万物原理馆"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a><h1>自行车</h1><button class="plc pan" id="bPl" aria-label="谁在玩，任务"><i class="dot" id="plD"></i><span id="plN"></span><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h4.5L12 6.5 13.5 2H18l-3.4 7.4A6.5 6.5 0 1 1 9.4 9.4z"/></svg><b id="plM"></b></span></button></div><p class="sub" id="sub"></p></div>
+<div><div class="ttl"><a class="rb pan home" href="../index.html" aria-label="回到万物原理馆"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a><h1>自行车</h1><button class="plc pan" id="bPl" aria-label="任务"><i class="dot" id="plD"></i><span id="plN"></span><span class="md"><svg viewBox="0 0 24 24"><path d="M6 2h4.5L12 6.5 13.5 2H18l-3.4 7.4A6.5 6.5 0 1 1 9.4 9.4z"/></svg><b id="plM"></b></span></button></div><p class="sub" id="sub"></p></div>
 <div class="tr">
 <div class="modes pan" role="tablist" aria-label="难度">
-<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>小发明家</button>
-<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>大发明家</button>
+<button data-mode="play" class="on" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-5-2.7L3.3 15a1.6 1.6 0 0 1 2.6-1.8L8 15.5"/></svg>简单</button>
+<button data-mode="deep" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 6 6M8 10.5h5M10.5 8v5"/></svg>进阶</button>
 </div>
 <button class="rb pan" id="bColor" aria-label="换颜色"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.9 1.2-1.8-.5-1.1.2-2.2 1.4-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15" cy="7.5" r="1.3"/></svg></button>
 <button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
 </div>
 </header>
-<div class="pop pan pl" id="pPl" hidden><h3>谁在玩？</h3><div class="pls" id="pls"></div><h3 id="tkN"></h3><ul class="tks" id="tks"></ul></div>
+<div class="pop pan pl" id="pPl" hidden><h3 id="tkN"></h3><ul class="tks" id="tks"></ul></div>
 <div class="pop pan" id="pColor" hidden><h3>给车架换个颜色</h3><div class="sw" id="sw"></div></div>
 <div class="pop pan" id="pSound" hidden><h3>谁来讲？</h3><div class="vo"><button data-v="m">云希<small>男声</small></button><button data-v="f">晓晓<small>女声</small></button></div><button class="tg" id="tgS">声音：开</button></div>
 <nav class="tools">
@@ -120,7 +120,7 @@
 <div class="map pan" id="map" hidden><div class="mh" id="lvN"></div><svg id="mapS" viewBox="0 0 300 44" preserveAspectRatio="none"></svg><div class="mt"><b id="mapTm"></b><span id="mapT"></span></div><div class="goal" id="goal" hidden></div></div>
 <div class="lvp pan" id="lvls" hidden><div class="lvh"><div><h2>山路送信</h2><small id="lvS"></small></div><button class="x" id="lvX" aria-label="关闭"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="lvg" id="lvG"></div><button class="free" id="lvFree"><svg class="i" viewBox="0 0 24 24"><path d="M2 18c3-1 5-6 8-6s4 4 7 4 3-3 5-3"/></svg>自由骑</button></div>
 <div class="ov pan" id="done" hidden>
-<div><div class="cn" id="dT">到终点啦！</div><div class="dstars" id="dStars"></div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dNext" hidden>下一关</button><button id="dAgain">再骑一次</button><button id="dSwap">换人骑</button><button id="dLv">选关</button><button id="dHome">回车间</button></div></div>
+<div><div class="cn" id="dT">到终点啦！</div><div class="dstars" id="dStars"></div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dNext" hidden>下一关</button><button id="dAgain">再骑一次</button><button id="dLv">选关</button><button id="dHome">回车间</button></div></div>
 </div>
 <div class="toast pan" id="toast" hidden></div>
 </div>
@@ -148,7 +148,7 @@ const store=cstore('bike.');
 const MASS=40,MI=20,G=9.8,CRR=0.012,CMUD=0.13,KD=0.12,TMAX=40,PMAX=160,X0=3;
 const ROAD=[[14,12,1.0],[34,10,-1.0],[52,10,1.3],[59,10,1.3],[66,10,1.3],[80,22,-3.9]];
 // 山路送信: each level is a course (hills = [start, length, rise] in metres), a goal, and its star rules.
-// t = [大发明家, 小发明家] seconds for the second star; the third star is "力气条不变红" unless s3 says otherwise.
+// t = [进阶, 简单] seconds for the second star; the third star is "力气条不变红" unless s3 says otherwise.
 // times come from a simulation of the ride physics (a sensible gear at one pedal turn per second takes about 0.8 of t[0]).
 const LEVELS=[
 {id:'l1',name:'平路送信',goal:'把信送到小卖部！',end:40,hills:[],t:[11,13]},
@@ -183,7 +183,7 @@ rd:['后拨','换挡的时候，后拨把链条推到旁边的齿轮上。下面
 fd:['前拨','它把链条在牙盘的大盘和小盘之间推来推去。','前拨的两片导链板夹在链条两边。往外推，链条就爬上大盘；往里推，链条就落到小盘。']};
 const T={
 lvPick:'选一条送信路线吧！',lvDone:'送到啦！',star1:'拿到一颗星！',star2:'拿到两颗星！',star3:'三颗星！太厉害了！',
-modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'大发明家：看看齿数、传动比和速度。',
+modeplay:'简单模式，出发！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'进阶模式：看看齿数、传动比和速度。',
 up:'换到更快的档：每踩一圈跑得更远，但脚上更费力。',down:'换到更轻松的档：脚上不费力，适合爬坡，但每踩一圈跑得近一些。',
 boomLearn:'点零件，听它是做什么的；也可以按住零件，拖回原来的位置。',boomPlay:'按住零件，把它拖回发光的位置，装好自行车！',dragHint:'按住零件，把它拖回去！',built:'装好啦！',
 cStart:'只踩一圈，看着黄色反光片，数一数后轮转几圈。',cMore:'换个齿轮，再数一次吧。',
@@ -438,7 +438,7 @@ fdc.position.z=zA;link(fdArm,v(stp(0.17).x+0.012,stp(0.17).y,0.016),v(-0.04,fy+0
 
 /* ---------- state ---------- */
 const S={mode:modeOf(),fi:1,ri:3,color:store.get('color',0)};
-const loadFound=()=>new Set(store.get('found'+profile.cur,profile.cur?[]:store.get('found',[])));
+const loadFound=()=>new Set(store.get('found0',store.get('found',[])));
 let found=loadFound();
 
 /* ---------- sounds of the bicycle (the rest comes from the shared core) ---------- */
@@ -472,10 +472,9 @@ const hl=new Map();
 function hiMat(m){if(!hl.has(m)){const c=m.clone();if(c.emissive){c.emissive.set(0xe2412b);c.emissiveIntensity=0.55}hl.set(m,c)}return hl.get(m)}
 function mark(p,on){for(const{o}of p.objs)o.traverse(m=>{if(!m.isMesh)return;if(on){if(!m.userData.m0)m.userData.m0=m.material;m.material=hiMat(m.userData.m0)}else if(m.userData.m0){m.material=m.userData.m0;delete m.userData.m0}})}
 function flash(p,ms=1500){mark(p,true);setTimeout(()=>{if(sel!==p)mark(p,false)},ms)}
-function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===parts.length)setTimeout(()=>{celebrate();say(T.all,K.award('parts'))},2600);return true}
+function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found0',[...found]);play(B.chime,0.18,1.2);if(found.size===parts.length)setTimeout(()=>{celebrate();say(T.all,K.award('parts'))},2600);return true}
 /* ---------- players & badges (shared core) ---------- */
-const K=players({id:'bike',tasks:TASKS,allTasks:T.allTasks,rowInfo:p=>`送信星星 ${Object.values(p.s).reduce((a,n)=>a+(+n||0),0)}/${LEVELS.length*3}`,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
-const nm=()=>K.name(profile.cur);
+const K=players({id:'bike',tasks:TASKS,allTasks:T.allTasks,rowInfo:p=>`送信星星 ${Object.values(p.s).reduce((a,n)=>a+(+n||0),0)}/${LEVELS.length*3}`});
 let cardT=0;
 function select(p,speak=true){if(sel)mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 if(p.id==='frame')setTimeout(()=>K.card('b-frame'),1200);$('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
@@ -559,11 +558,11 @@ mapS.innerHTML=`<path d="${d}" fill="var(--line)"/><path d="${ln}" fill="none" s
 function placeBike(x){const xr=x+RX,xf=x+FX,th=Math.atan2(hgt(xf)-hgt(xr),FX-RX);bike.rotation.z=th;bike.position.set(xr-RX*Math.cos(th),hgt(xr)-RX*Math.sin(th),0);return th}
 
 /* ---------- 山路送信: pick a level ---------- */
-const isBig=()=>S.mode==='deep',LS=()=>K.P[profile.cur].s,lvOpen=i=>i===0||(+LS()[LEVELS[i-1].id]||0)>0;
+const isBig=()=>S.mode==='deep',LS=()=>K.P[0].s,lvOpen=i=>i===0||(+LS()[LEVELS[i-1].id]||0)>0;
 const starRow=(n,cls='')=>[0,1,2].map(k=>STAR.replace('<svg',`<svg class="${k<n?'on':''} ${cls}"`)).join('');
 const LOCK='<svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 function renderLevels(){const st=LS();$('#lvG').innerHTML=LEVELS.map((L,i)=>lvOpen(i)?`<button class="lv" data-l="${i}"><b>${i+1}</b><span>${L.name}</span><i class="stars">${starRow(+st[L.id]||0)}</i></button>`:`<button class="lv lock" data-l="${i}" aria-label="第 ${i+1} 关，还没解锁"><b>${i+1}</b>${LOCK}</button>`).join('');
-$('#lvS').textContent=`${nm()} 的星星：${Object.values(st).reduce((a,n)=>a+(+n||0),0)} / ${LEVELS.length*3}`}
+$('#lvS').textContent=`送信星星：${Object.values(st).reduce((a,n)=>a+(+n||0),0)} / ${LEVELS.length*3}`}
 function pickLevel(){if(ride)endRide(true);endFind();endCount();select(null);renderLevels();$('#lvls').hidden=false;$('#bRide').classList.add('on');say(T.lvPick)}
 function closeLevels(){$('#lvls').hidden=true;if(!ride)$('#bRide').classList.remove('on')}
 $('#lvG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.l;if(!lvOpen(i)){play(B.bonk,0.25);return}closeLevels();startRide(LEVELS[i])});
@@ -578,7 +577,7 @@ basket.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.noPick=true}});bas
 function startRide(c=C){endFind();endCount();select(null);$('#lvls').hidden=true;exploded=false;parts.forEach(p=>{p.home=true;p.e=0;p.delay=0});$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';
 if(c!==C||!course.children.length){setCourse(c);buildCourse();drawMap()}basket.visible=!!c.cargo;
 ride={x:X0,v:0,t:0,vmax:0,done:false,stuckT:0,stuckN:0,hintT:-9,stuckOn:-1,crest:0,desc:0,th:0,started:false,shifts:0,red:false,lv:c===FREE?null:c,mudOk:false};
-toast(`${nm()} 来骑`);wVel=0;intro=0;auto=false;
+wVel=0;intro=0;auto=false;
 world.visible=true;scene.fog=fog;ground.visible=grid.visible=false;app.classList.add('ride');$('#map').hidden=false;$('#done').hidden=true;$('#bRide').classList.add('on');$('#bRide span').textContent='回车间';
 $('#lvN').textContent=ride.lv?`第 ${LEVELS.indexOf(c)+1} 关 · ${c.name}`:'自由骑';$('#goal').innerHTML=ride.lv?goalHTML(c):'';$('#goal').hidden=!ride.lv;
 ride.th=placeBike(ride.x);lastBP.copy(bike.position);const to=pose('ride');cam.position.copy(to.p).add(v(0,0.6,1.2));ctl.target.copy(to.t);go('ride',1.2);
@@ -588,21 +587,21 @@ function goalHTML(L){return`<span>${STAR}到终点</span><span>${STAR}${tStar(L)
 function endRide(quiet){if(!ride)return;ride=null;const off=bike.position.clone();cam.position.sub(off);ctl.target.sub(off);tw=null;bike.position.set(0,0,0);bike.rotation.z=0;lastBP.set(0,0,0);scene.fog=null;world.visible=false;ground.visible=grid.visible=true;app.classList.remove('ride');$('#map').hidden=true;$('#done').hidden=true;
 basket.visible=false;$('#bRide').classList.remove('on');$('#bRide span').textContent='骑上路';$('#bF').classList.remove('over');if(!quiet)go('full',1)}
 $('#bRide').onclick=()=>ride?endRide():$('#lvls').hidden?pickLevel():closeLevels();
-$('#dAgain').onclick=()=>startRide(C);$('#dHome').onclick=()=>endRide();$('#dSwap').onclick=()=>{K.setPlayer(1-profile.cur);startRide(C)};
+$('#dAgain').onclick=()=>startRide(C);$('#dHome').onclick=()=>endRide();
 $('#dLv').onclick=pickLevel;$('#dNext').onclick=()=>{const i=LEVELS.indexOf(C);if(LEVELS[i+1]&&lvOpen(i+1))startRide(LEVELS[i+1]);else pickLevel()};
 function finishRide(r){celebrate();ring();const t=+r.t.toFixed(1),als=[K.award('finish')];
 if(C===FREE||C.id==='l8'){if(r.shifts<=2)als.push(K.award('shift2'));if(!r.red)als.push(K.award('nored'));if(t<=25)als.push(K.award('fast'))}
 if(C.cargo)K.card('b-cargo');
-let head,sub=`${nm()} 用了 ${t.toFixed(1)} 秒`+(isBig()?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:''),rows;
+let head,sub=`用了 ${t.toFixed(1)} 秒`+(isBig()?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:''),best;
 if(r.lv){const L=r.lv,ok2=t<=tStar(L),ok3=L.s3==='shift2'?r.shifts<=2:!r.red,n=1+ok2+ok3,res=K.stars(L.id,n,t);
 head=res.rec&&res.had?'新纪录！':T.lvDone;$('#dStars').innerHTML=[[1,'到终点'],[ok2,`${tStar(L)} 秒内`],[ok3,s3Text(L)]].map(([on,w],k)=>`<span class="${on?'on':''}" style="animation-delay:${0.25+k*0.35}s">${STAR}<small>${w}</small></span>`).join('');
 [0,1,2].forEach(k=>k<n&&setTimeout(()=>play(B.chime,0.25,1+k*0.25),400+k*350));
 say(res.rec&&res.had?T.record:T.lvDone,T['star'+n],...als.filter(Boolean));
-rows=K.P.map((q,i)=>[q.t[L.id],i,+q.s[L.id]||0]);const nx=LEVELS[LEVELS.indexOf(L)+1];$('#dNext').hidden=!nx||!lvOpen(LEVELS.indexOf(L)+1)}
-else{const p=K.P[profile.cur],had=p.best!=null,rec=!had||t<p.best;if(rec){p.best=t;K.save();K.plUI()}head=rec&&had?'新纪录！':'到终点啦！';say(rec&&had?T.record:T.finish,...als.filter(Boolean));
-rows=K.P.map((q,i)=>[q.best,i,-1]);$('#dStars').innerHTML='';$('#dNext').hidden=true}
-$('#dT').textContent=head;$('#dSub').textContent=sub;rows.sort((a,b)=>(a[0]??1e9)-(b[0]??1e9));
-$('#dBoard').innerHTML=rows.map(([b,i,n],k)=>`<div><i class="dot" style="background:${PCOL[i]}"></i>${esc(K.name(i))}${k===0&&b!=null&&rows[1][0]!=null?CROWN:''}${n>=0?`<i class="stars sm">${starRow(n)}</i>`:''}<b>${b!=null?'最好 '+b.toFixed(1)+' 秒':'还没骑过'}</b></div>`).join('');
+best=K.P[0].t[L.id];const nx=LEVELS[LEVELS.indexOf(L)+1];$('#dNext').hidden=!nx||!lvOpen(LEVELS.indexOf(L)+1)}
+else{const p=K.P[0],had=p.best!=null,rec=!had||t<p.best;if(rec){p.best=t;K.save();K.plUI()}head=rec&&had?'新纪录！':'到终点啦！';say(rec&&had?T.record:T.finish,...als.filter(Boolean));
+best=p.best;$('#dStars').innerHTML='';$('#dNext').hidden=true}
+$('#dT').textContent=head;$('#dSub').textContent=sub;
+$('#dBoard').innerHTML=best!=null?`<div><b>最好成绩 ${best.toFixed(1)} 秒</b></div>`:'';
 $('#done').hidden=false;$('#map').hidden=true}
 function rideStep(dt){const r=ride,rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),k=rA/rB*RW;
 wf+=((auto?TAU:fingerAcc/Math.max(dt,1e-3))-wf)*(1-Math.exp(-dt*8));fingerAcc=0;
@@ -620,7 +619,7 @@ if(!r.done&&r.started){r.t+=dt;r.vmax=Math.max(r.vmax,r.v);if(r.v*3.6>=40&&!K.ha
 const g=Math.tan(r.th)*100,kmh=r.v*3.6;
 if(!r.done){if(ped&&kmh>=25&&ratio()>=3&&Math.abs(g)<3)K.card('b-high');if(!ped&&r.v>6&&g<-3)K.card('b-coast');if(r.v<-0.3)K.card('b-odd-back');
 if(MUD&&!r.mudOk&&r.x>MUD[1]){r.mudOk=true;K.card('b-mud')}}
-// hints & milestones: 小发明家 hears a hint the first time the bike gets stuck, 大发明家 only from the second time (the gears wiggle every time)
+// hints & milestones: 简单 hears a hint the first time the bike gets stuck, 进阶 only from the second time (the gears wiggle every time)
 r.stuckT=stuck&&r.v<0.4?r.stuckT+dt:0;
 if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckN++;r.stuckOn=r.x<(CRESTS[0]??1e9)?0:1;if(ratio()>=3.5)K.card('b-odd-stuck');if(!isBig()||r.stuckN>1)say(isBig()?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
 if(r.crest<CRESTS.length&&r.x>CRESTS[r.crest]){const last=r.crest===CRESTS.length-1,al=(C===FREE||C.id==='l8')&&last?K.award('climb'):null;if(ratio()<=1.5)K.card('b-low');
@@ -693,7 +692,7 @@ requestAnimationFrame(frame)}
 
 function allLines(){const L=[...Object.values(T),...LEVELS.map(l=>l.goal),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
 for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const k in INFO)L.push(needLine(INFO[k][0]));for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__bike={lines:allLines,pick:(x,y)=>DK.pick(x,y),hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},grip:(id,h)=>{const P=BYID[id],x=P.objs[0];let m=null;x.o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!m)m=q});const a=new THREE.Box3().setFromObject(m||x.o).getCenter(v(0,0,0));if(h)a.sub(x.o.getWorldPosition(v(0,0,0))).add(x.o.parent.localToWorld(x.base.clone()));a.project(cam);return[(a.x+1)/2*innerWidth,(1-a.y)/2*innerHeight]},P:id=>BYID[id],dist:id=>{const x=BYID[id].objs[0];return[x.o.getWorldPosition(v(0,0,0)).distanceTo(x.o.parent.localToWorld(x.base.clone())),x.off.length(),BYID[id].e,BYID[id].home]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
+window.__bike={lines:allLines,pick:(x,y)=>DK.pick(x,y),hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},grip:(id,h)=>{const P=BYID[id],x=P.objs[0];let m=null;x.o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!m)m=q});const a=new THREE.Box3().setFromObject(m||x.o).getCenter(v(0,0,0));if(h)a.sub(x.o.getWorldPosition(v(0,0,0))).add(x.o.parent.localToWorld(x.base.clone()));a.project(cam);return[(a.x+1)/2*innerWidth,(1-a.y)/2*innerHeight]},P:id=>BYID[id],dist:id=>{const x=BYID[id].objs[0];return[x.o.getWorldPosition(v(0,0,0)).distanceTo(x.o.parent.localToWorld(x.base.clone())),x.off.length(),BYID[id].e,BYID[id].home]},state:()=>({cur:profile.cur,pl:K.P,count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
 function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','deep'].includes(d.mode))S.mode=d.mode;}
 setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,fi:S.fi,ri:S.ri}));

@@ -28,7 +28,7 @@ cargo:['货物','三块小铜块，每块重 50 克。装上它们，潜水艇�
 salt:['盐','这是一瓶盐。把盐倒进水里，淡水就变成了海水。','海水里溶着盐，每毫升大约重 1.025 克，比淡水重一点。同样大的东西，在海水里受到的浮力更大，所以人在海里更容易浮起来。'],
 glass:['水箱','装满水的玻璃水箱，潜水艇就在里面上上下下。玻璃上的尺子能量出它潜了多深。','水越深，压力越大：每往下 10 厘米，水压大约增加 1 千帕。在真的深海里，每往下 10 米，就多压上一个大气压。']};
 const T={
-modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'大发明家：看看重力、浮力和水压。',
+modeplay:'简单模式，出发！',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'进阶模式：看看重力、浮力和水压。',
 sinkStart:'水流进水舱，潜水艇变重了，往下沉！',sinkPlay:'往下沉啦！',bottom:'咚！沉到水底啦。',bottomDeep:'重力比浮力大，它就一直往下沉，直到碰到水底。',
 rise:'浮上来啦！把水挤出去，潜水艇变轻了。',risePlay:'浮上来啦！',
 hover:'停住啦！浮力和重力一样大，潜水艇就停在水中间。真的潜水艇就是这样悬停的。',
@@ -220,7 +220,7 @@ let ringI=0;const ring=(x,z,Rm=0.1,o=0.5)=>{const g=rings[ringI++%rings.length];
 /* ---------- state ---------- */
 const S={mode:modeOf(),sea:false,cargo:[false,false,false]};
 let p=0,pT=0,wb=0,y=WS,vy=0,flow=0,Bg=1000,Wg=880,net=0,seaK=0,liftK=0,liftT=0,pendingBoom=false,exploded=false,boomPlay=false,sel=null,find=null,guess=null,pour=null,cardT=0,time=0,quietT=1.2,fastSink=false,propW=0,propA=0,lastVis=null,pushX=0,frac=1;
-const loadFound=()=>new Set(store.get('found'+profile.cur,[]));let found=loadFound();
+const loadFound=()=>new Set(store.get('found0',[]));let found=loadFound();
 const ev={sinkSaid:false,wasBottom:false,bottomAt:-99,hoverT:0,hoverSaid:false,heavyT:0,heavyAt:-99,c2T:0,seaT:0,compSaid:false,cargoSaid:false,surfTop:true,bubSaid:false};
 const nCargo=()=>cargo.filter(c=>c.on&&c.s>0.98).length;
 const rho=()=>1+(SEA-1)*seaK;
@@ -236,7 +236,7 @@ B.shake=mk(1.4,t=>{const ph=(t*9)%1;return(Math.random()*2-1)*Math.exp(-ph*28)*0
 const nb=mk(2,()=>Math.random()*2-1),src=a.createBufferSource();src.buffer=nb;src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=300;f.Q.value=1.6;const g=a.createGain();g.gain.value=0;src.connect(f).connect(g).connect(master);src.start();gur={f,g}});
 
 /* ---------- players, sound popover ---------- */
-const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null);setMode(modeOf(),false)}});
+const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks});
 const award=id=>KIT.award(id);
 const voiceUI=soundPanel(VOICES);
 
@@ -251,7 +251,7 @@ $$('[data-sea]').forEach(b=>b.onclick=()=>{const s=b.dataset.sea==='1';if(s===S.
 function startPour(done){if(pour)return;pour={k:0,set:false,done};play(B.wh,0.25,1.1)}
 
 /* ---------- selection & card ---------- */
-function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
+function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found0',[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
 function select(p,speak=true){if(sel)PK.mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}PK.mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 $('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${PK.parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
 function speakSel(){if(!sel)return;say(INFO[sel.id][0])}

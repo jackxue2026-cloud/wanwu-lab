@@ -14,8 +14,9 @@ CARD:'<svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"
 BOOK:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
 ASK:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9v.4"/><path d="M12 17.3v.2"/></svg>'};
 // two levels instead of three modes: the level follows the child (picked on the hub or in any exhibit, any time)
-// small = 小发明家 (the exhibits' 'play' mode, short words, explanations only on request); big = 大发明家 ('deep': numbers and principles)
-export const LEVELS={small:'小发明家',big:'大发明家'};
+// one switch for the whole hall: small = 简单 (the exhibits' 'play' mode: short words, explanations only on request, a big catch zone when assembling)
+// big = 进阶 ('deep': numbers and principles, parts go on in the order they really do)
+export const LEVELS={small:'简单',big:'进阶'};
 // the exhibits of the hall; tasks = how many badges each one has
 export const EXHIBITS=[
 {id:'bike',name:'自行车',href:'bike/index.html',tasks:9,tag:'齿轮和链条，怎样让车跑起来'},
@@ -25,20 +26,16 @@ export const EXHIBITS=[
 /* ---------- storage ---------- */
 export const store=pre=>({get(k,d){try{const x=localStorage.getItem(pre+k);return x==null?d:JSON.parse(x)}catch(e){return d}},set(k,x){try{localStorage.setItem(pre+k,JSON.stringify(x))}catch(e){}}});
 const W=store('wl.'),OLD=store('bike.');
-// names, who is playing, voice and sound are shared by the whole hall (first taken over from the bicycle, which came first)
-export const profile=(()=>{let names=W.get('names',null);
-if(!Array.isArray(names)||names.length!==2||!names.every(n=>typeof n==='string'&&n)){const bp=OLD.get('players',null);
-names=Array.isArray(bp)&&bp.length===2&&bp.every(p=>p&&typeof p.n==='string'&&p.n)?bp.map(p=>p.n):['大宝','二宝'];W.set('names',names)}
-let cur=W.get('cur',null);if(cur!==0&&cur!==1){cur=OLD.get('cur',0)===1?1:0;W.set('cur',cur)}
-let voice=W.get('voice',null);if(voice!=='m'&&voice!=='f'){voice=OLD.get('voice','m')==='f'?'f':'m';W.set('voice',voice)}
-let level=W.get('level',null);if(!Array.isArray(level)||level.length!==2||!level.every(l=>l==='small'||l==='big')){level=['big','small'];W.set('level',level)}
-return{names,cur,voice,level,sound:W.get('sound',true)!==false}})();
-export const setLevel=(i,l)=>{if(l!=='small'&&l!=='big')return;profile.level[i]=l;W.set('level',profile.level)};
-export const modeOf=(i=profile.cur)=>profile.level[i]==='big'?'deep':'play';
-// the exhibits' level switch (.modes) stores the choice for whoever is playing
-addEventListener('click',e=>{const b=e.target.closest?.('.modes button[data-mode]');if(b)setLevel(profile.cur,b.dataset.mode==='deep'?'big':'small')},true);
-export const setCur=i=>{profile.cur=i;W.set('cur',i)};
-export const rename=(i,n)=>{profile.names[i]=n;W.set('names',profile.names)};
+// one family, one record: there is no 'who is playing' any more (cur stays 0; an old second player's progress is folded into the first)
+export const profile=(()=>{let voice=W.get('voice',null);if(voice!=='m'&&voice!=='f'){voice=OLD.get('voice','m')==='f'?'f':'m';W.set('voice',voice)}
+let lv=W.get('lv',null);if(lv!=='small'&&lv!=='big'){lv='small';W.set('lv',lv)}
+return{cur:0,voice,lv,sound:W.get('sound',true)!==false}})();
+export const setLevel=l=>{if(l!=='small'&&l!=='big')return;profile.lv=l;W.set('lv',l)};
+export const syncLevel=()=>{const l=W.get('lv','small');if(l==='small'||l==='big')profile.lv=l};
+export const isBig=()=>profile.lv==='big';
+export const modeOf=()=>isBig()?'deep':'play';
+// the exhibits' level switch (.modes) stores the choice
+addEventListener('click',e=>{const b=e.target.closest?.('.modes button[data-mode]');if(b)setLevel(b.dataset.mode==='deep'?'big':'small')},true);
 export const setVoice=v=>{profile.voice=v;W.set('voice',v)};
 export const setSound=b=>{profile.sound=b;W.set('sound',b);if(!b)hush()};
 // each exhibit keeps its own badges (and records) per player under its own prefix
@@ -48,8 +45,13 @@ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 // b: badges (task ids) · s: stars per challenge level · t: best time per level · c: discovery cards
 P.forEach(p=>{p.b=p.b.filter(x=>typeof x==='string');p.s=obj(p.s);p.t=obj(p.t);p.c=Array.isArray(p.c)?p.c.filter(x=>typeof x==='string'):[];
 // badges earned before the cards existed bring their cards along (CARDS is defined further down, read only when called)
-CARDS.forEach(c=>{if(c.hall===id&&c.task&&p.b.includes(c.task)&&!p.c.includes(c.id))p.c.push(c.id)})});return{P,save:()=>s.set('players',P),s}}
-export const starsOf=(id,i)=>Object.values(progress(id).P[i].s).reduce((a,n)=>a+(+n||0),0);
+CARDS.forEach(c=>{if(c.hall===id&&c.task&&p.b.includes(c.task)&&!p.c.includes(c.id))p.c.push(c.id)})});
+// fold the old second player into the first: everything either child earned counts, the better star or time wins
+const [a,b]=P;if(b.b.length||b.c.length||Object.keys(b.s).length||b.best!=null){const u=(x,y)=>[...new Set([...x,...y])];a.b=u(a.b,b.b);a.c=u(a.c,b.c);
+for(const k in b.s)a.s[k]=Math.max(+a.s[k]||0,+b.s[k]||0);for(const k in b.t)if(a.t[k]==null||b.t[k]<a.t[k])a.t[k]=b.t[k];if(b.best!=null&&(a.best==null||b.best<a.best))a.best=b.best;
+const f1=s.get('found1',null);if(Array.isArray(f1))s.set('found0',u(s.get('found0',s.get('found',[])),f1));P[1]={best:null,b:[],s:{},t:{},c:[]};s.set('players',P)}
+return{P,save:()=>s.set('players',P),s}}
+export const starsOf=(id,i=0)=>Object.values(progress(id).P[i].s).reduce((a,n)=>a+(+n||0),0);
 
 /* ---------- discovery cards: the explanation becomes the prize ----------
    f = the front, one sentence a small child understands (it is also read aloud); b = the back, the why, for big children and parents
@@ -76,7 +78,7 @@ export const CARDS=[
 {id:'s-hover',hall:'sub',task:'hover',f:'重力和浮力一样大，就停在水中间',b:'重力正好等于浮力时，往上和往下的力抵消了，潜水艇就悬在水里。真潜水艇也这样停在海里。',hint:'停在水中间 3 秒'},
 {id:'s-sea',hall:'sub',task:'sea',f:'海水比淡水更能托起东西',b:'海水里溶了盐，同样一杯水更重。排开同样多的水，得到的浮力更大。',hint:'往水里加盐'},
 {id:'s-odd-heavy',hall:'sub',task:'heavy',odd:true,f:'货太多，怎么都浮不起来',b:'货物太重了，就算把水舱里的水全推出去，重力还是比浮力大。',hint:'装上 3 个货物'}];
-export const cardsOf=(id,i)=>progress(id).P[i].c.filter(c=>CARDS.some(k=>k.id===c&&k.hall===id)).length;
+export const cardsOf=(id,i=0)=>progress(id).P[i].c.filter(c=>CARDS.some(k=>k.id===c&&k.hall===id)).length;
 
 /* ---------- sound ---------- */
 export let ac=null,master=null;let vGain=null;export const B={};const hooks=[];
@@ -144,14 +146,9 @@ $('#tgS').onclick=()=>{setSound(!profile.sound);ui()};popovers([['#bSound','#pSo
 /* ---------- players & badges inside an exhibit ---------- */
 // o: {id, tasks:[[id,name]], allTasks:line, rowInfo:(p,i)=>text, onPlayer:i=>void}
 export const taskLine=n=>`完成任务：${n}！`;
-export function players(o){const pr=progress(o.id),P=pr.P,T=o.tasks,nm=i=>profile.names[i];
-const plUI=()=>{const c=profile.cur;$('#plD').style.background=PCOL[c];$('#plN').textContent=nm(c);$('#plM').textContent=`${P[c].b.length}/${T.length}`;if(!$('#pPl').hidden)render()};
-function render(){const c=profile.cur;$('#pls').innerHTML=P.map((p,i)=>`<div class="pr"><button class="ps${i===c?' on':''}" data-p="${i}"><i class="dot" style="background:${PCOL[i]}"></i><span>${esc(nm(i))}</span><small>${o.rowInfo?esc(o.rowInfo(p,i))+' · ':''}${p.b.length}/${T.length}</small></button><button class="ed" data-e="${i}" aria-label="改名字">${ICON.PEN}</button></div>`).join('');
-$('#tkN').textContent=`${nm(c)}的任务：${P[c].b.length}/${T.length}`;$('#tks').innerHTML=T.map(([id,n])=>`<li class="${P[c].b.includes(id)?'ok':''}">${ICON.MEDAL}<span>${esc(n)}</span></li>`).join('')}
-function setPlayer(i){if(i===profile.cur)return;setCur(i);o.onPlayer?.(i);plUI();play(B.chime,0.2,1.4)}
-$('#pls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p!=null){setPlayer(+b.dataset.p);render();return}
-const i=+b.dataset.e,row=b.closest('.pr');row.innerHTML=`<input maxlength="6" value="${esc(nm(i))}" aria-label="名字" enterkeyhint="done">`;const inp=row.querySelector('input');inp.focus();inp.select();
-inp.addEventListener('blur',()=>{const v=inp.value.trim();if(v)rename(i,v);plUI();render()},{once:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()})});
+export function players(o){const pr=progress(o.id),P=pr.P,T=o.tasks;
+const plUI=()=>{$('#plD').hidden=true;$('#plN').textContent='任务';$('#plM').textContent=`${P[0].b.length}/${T.length}`;if(!$('#pPl').hidden)render()};
+function render(){$('#tkN').textContent=`任务：${P[0].b.length}/${T.length}`+(o.rowInfo?` · ${o.rowInfo(P[0])}`:'');$('#tks').innerHTML=T.map(([id,n])=>`<li class="${P[0].b.includes(id)?'ok':''}">${ICON.MEDAL}<span>${esc(n)}</span></li>`).join('')}
 $('#pPl').addEventListener('open',render);popovers([['#bPl','#pPl']]);
 function award(id){const p=P[profile.cur];if(p.b.includes(id))return null;const t=T.find(t=>t[0]===id);if(!t)return null;p.b.push(id);pr.save();plUI();toast(`完成任务：${t[1]}`,true);play(B.chime,0.3,1.5);burst(innerWidth/2,innerHeight*0.3,50);
 if(p.b.length===T.length)setTimeout(()=>{celebrate();say(o.allTasks)},4000);
@@ -163,7 +160,7 @@ toast((c.odd?'奇怪发现：':'发现卡：')+c.f,'card');play(B.chime,0.25,1.2
 const hasCard=id=>P[profile.cur].c.includes(id);
 // stars of a challenge level: keeps the best count and the best time; returns {n, prev, rec}
 function stars(lv,n,t){const p=P[profile.cur],prev=+p.s[lv]||0,bt=p.t[lv],rec=t!=null&&(bt==null||t<bt);if(n>prev)p.s[lv]=n;if(rec)p.t[lv]=t;pr.save();plUI();return{n,prev,rec,had:bt!=null}}
-plUI();return{P,save:pr.save,award,has,card,hasCard,stars,plUI,setPlayer,name:nm,cur:()=>profile.cur}}
+plUI();return{P,save:pr.save,award,has,card,hasCard,stars,plUI}}
 
 /* ---------- the crank dial: drag round to turn, hold still (or Space) to keep turning ---------- */
 export function crankDial(el,{begin,delta,auto,hold}){let dp=null,A=false;const setA=b=>{if(A!==b){A=b;auto(b)}};
