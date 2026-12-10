@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {$,$$,TAU,clamp,modeOf,mod,ease,CNN,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh,onTheme} from '../core/core.js';
-import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper,freeCam} from '../core/stage.js';
+import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper,freeCam,dragParts} from '../core/stage.js';
 {
 const root=document.documentElement,app=$('#app'),store=cstore('gen.');
 /* ---------- the machine in numbers ---------- */
@@ -34,7 +34,7 @@ tooBright:'太亮啦，小心！',blow:'啪！灯泡烧坏了：电太多，灯�
 fanAC:'风扇只会抖？因为这是交流电：电流一会儿往这边，一会儿往那边。拨到直流试试。',fanGo:'风扇转起来啦！',fanRev:'反着摇，风扇也反着转！',
 magOut:'磁铁拿走了。现在摇一摇，灯还会亮吗？',noMag:'没有磁铁，摇得再快也发不出电！',magIn:'磁铁放回来啦。',
 ac:'交流电：电流一会儿往这边流，一会儿往那边流。慢慢摇，看电流表的指针。',dc:'直流电：换向器让电流总往一个方向流。',acS:'交流电',dcS:'直流电',
-boomLearn:'点一点任何一个零件，我来告诉你它是做什么的。',boomPlay:'点一点零件，把它装回去。',built:'装好啦！',broken:'零件还没装好，发不了电。',
+boomLearn:'点零件，听它是做什么的；也可以按住零件，拖回原来的位置。',boomPlay:'按住零件，把它拖回发光的位置，装好发电机！',dragHint:'按住零件，把它拖回去！',built:'装好啦！',broken:'零件还没装好，发不了电。',
 cStart:'只摇一圈，看着线圈上的红色标记，数一数线圈转了几圈。',cMore:'和自行车的链条一样：大轮带小轮，小轮就转得更快。',
 guessQ:'猜一猜：摇把转一圈，线圈会转几圈？',calcQ:'算一算：大轮直径 20 厘米，小轮直径 4 厘米。摇把转一圈，线圈转几圈？',
 gRight:'猜对啦！',gNear:'很接近！',gOff:'没想到吧？原来是这样。',cRight:'算对啦！',cWrong:'没算对，再看看大轮和小轮的直径。',
@@ -294,9 +294,15 @@ const viewUI=()=>$('#bView span').textContent=F.view==='near'?'全部':'近看';
 /* ---------- take apart & put back ---------- */
 const busy=()=>count&&(count.st==='prep'||count.st==='run');
 let boomPlay=false;
-function explode(on){if(busy())return;endCount();exploded=on;boomPlay=on&&S.mode==='play';PK.explode(on);$('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';play(B.wh,0.35,on?1:0.8);F.go(on?'boom':'full',1.1);viewUI();
+function explode(on){if(busy())return;endCount();exploded=on;boomPlay=on;PK.parts.forEach(p=>DK.reset(p));PK.explode(on);PK.parts.forEach(p=>{if(!p.objs.some(x=>x.off.lengthSq()>0))p.home=true});$('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';play(B.wh,0.35,on?1:0.8);F.go(on?'boom':'full',1.1);viewUI();
 if(on&&!find)say(S.mode==='play'?T.boomPlay:T.boomLearn)}
 $('#bExplode').onclick=()=>explode(!exploded);
+// drag-to-assemble (see the bicycle): 进阶 builds in order
+const DEPS={crank:['wheel'],belt:['wheel','pulley'],comm:['coil'],rings:['coil'],brush:['comm','rings'],bulb:['wire'],fan:['wire'],meter:['wire']};
+const needLine=n=>`先装${n}！`;
+const DK=dragParts(cv,cam,ctl,{scene:ST.scene,parts:()=>PK.parts,can:()=>exploded&&!find&&!busy(),radius:p=>p.objs[0].off.length()*(S.mode==='deep'?0.2:0.45),
+need:p=>S.mode==='deep'?(DEPS[p.id]||[]).find(d=>!PK.BY[d].home)||null:null,onGrab:()=>{select(null);play(B.clack,0.15,1.4)},
+onSnap:p=>install(p),onMiss:()=>play(B.bonk,0.18,1.3),onNeed:(p,m)=>{play(B.bonk,0.25);PK.flash(PK.BY[m],1200);say(needLine(INFO[m][0]))}});
 function install(p){if(p.home)return;p.home=true;p.delay=0;clack();discover(p);say(INFO[p.id][0]);
 if(PK.parts.every(q=>q.home)){exploded=false;$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';const al=boomPlay?award('build'):null;boomPlay=false;setTimeout(()=>{F.go('full');viewUI();celebrate();say(T.built,al)},700)}}
 const allHome=()=>PK.parts.every(p=>p.home&&p.e<0.02);
@@ -343,7 +349,7 @@ $('#fX').onclick=endFind;$('#fSay').onclick=()=>find&&say(fPrompt(INFO[find.list
 
 /* ---------- tapping the bench ---------- */
 function tapPart(p,ev){if(find){guess(p,ev?.clientX,ev?.clientY);return}
-if(exploded&&S.mode==='play'&&!p.home){install(p);return}
+if(exploded&&S.mode==='play'&&!p.home){PK.flash(p,900);say(T.dragHint);return}
 if(p.id==='bulb'&&ev){const b=bulbs.find(b=>b.g===ev.obj);if(b&&b.blown){fixBulb(b.i);return}}
 if(p!==sel)select(p);else speakSel()}
 tapper(cv,cam,()=>[...PK.pick,...sws.map(s=>s.g)],(o,e)=>{if(!o){if(!find)select(null);return}
@@ -450,15 +456,15 @@ function frame(){const dt=Math.min(clock.getDelta(),0.05);time+=dt;
 wf+=((testW??fingerAcc/Math.max(dt,1e-3))-wf)*(1-Math.exp(-dt*10));fingerAcc=0;
 if(intro>0){intro-=dt;auto=intro>0&&!holding}
 const driven=count?runCount(dt):null;physics(dt,driven);events(dt);
-PK.update(dt,time);draw(dt);F.update(dt);ctl.update();
+PK.update(dt,time);DK.update(dt);draw(dt);F.update(dt);ctl.update();
 if(sel&&cardT>0){cardT-=dt;if(cardT<=0)select(null)}
 R.render(scene,cam);drawFx(dt);PK.labels(cam,!find&&S.mode!=='play');
 if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)}
 requestAnimationFrame(frame)}
 
-function allLines(){const L=[...Object.values(T),...Object.values(VOICES)];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
+function allLines(){const L=[...Object.values(T),...Object.values(VOICES)];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n),needLine(n))}
 for(let i=1;i<=G;i++)L.push(CNN[i]+'圈！');L.push(resLine(G));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__gen={lines:allLines,hash:hsh,pt:id=>PK.screen(id,cam),
+window.__gen={lines:allLines,pick:(x,y)=>DK.pick(x,y),grip:(id,h)=>DK.grip(PK.parts.find(q=>q.id===id),h),home:()=>PK.parts.filter(q=>q.home).map(q=>q.id),hash:hsh,pt:id=>PK.screen(id,cam),
 sw:k=>{const p=sws[k].g.getWorldPosition(wv).project(cam);return[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]},
 set:o=>{intro=0;if(o.auto!=null)auto=o.auto;if(o.finger!==undefined){testW=o.finger;holding=o.finger!=null}},view:n=>{F.go(n,0.01)},labels:()=>PK.parts.map(p=>[p.id,p.e.toFixed(2),p.lb.className,p.lb.style.transform]),
 state:()=>({w,wa,th,tha,E,V:Vl,I:I.tot,phi,wF,effort,over,b:bulbs.map(b=>+b.T.toFixed(2)),blown:bulbs.map(b=>b.blown),on:S.on,ac:S.ac,mag:S.magOut,exploded,home:PK.parts.filter(p=>p.home).length,count:count&&count.st,find:!!find,found:found.size,cur:profile.cur,pl:KIT.P,view:F.view})};

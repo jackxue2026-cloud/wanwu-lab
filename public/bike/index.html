@@ -132,7 +132,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {freeCam} from '../core/stage.js';
+import {freeCam,dragParts} from '../core/stage.js';
 import {$,$$,TAU,clamp,modeOf,mod,ease,esc,CNN,PCOL,ICON,store as cstore,profile,B,mk,onAudio,play,clack,say,hush,burst,celebrate,drawFx,toast,popovers,soundPanel,players,taskLine,crankDial,hsh} from '../core/core.js';
 {
 const root=document.documentElement, app=$('#app');
@@ -185,7 +185,7 @@ const T={
 lvPick:'选一条送信路线吧！',lvDone:'送到啦！',star1:'拿到一颗星！',star2:'拿到两颗星！',star3:'三颗星！太厉害了！',
 modeplay:'小发明家，出发！',modelearn:'懂模式：点一点零件，我会告诉你它是做什么的。',modedeep:'大发明家：看看齿数、传动比和速度。',
 up:'换到更快的档：每踩一圈跑得更远，但脚上更费力。',down:'换到更轻松的档：脚上不费力，适合爬坡，但每踩一圈跑得近一些。',
-boomLearn:'点一点任何一个零件，我来告诉你它是做什么的。',boomPlay:'点一点零件，把它装回去。',built:'装好啦！',
+boomLearn:'点零件，听它是做什么的；也可以按住零件，拖回原来的位置。',boomPlay:'按住零件，把它拖回发光的位置，装好自行车！',dragHint:'按住零件，把它拖回去！',built:'装好啦！',
 cStart:'只踩一圈，看着黄色反光片，数一数后轮转几圈。',cMore:'换个齿轮，再数一次吧。',
 rplay:'出发啦！转动脚踏，往前骑！',rlearn:'出发啦！转动脚踏往前骑。遇到上坡骑不动，就换个轻松的档。',rdeep:'出发！注意看力气条：坡越陡、档越重，需要的力气就越大。',
 stuck:'太重啦，踩不动！换到左边轻松的档试试。',stuckDeep:'坡太陡了，需要的力气超过了你的力气。换一个传动比更小的档。',
@@ -257,7 +257,7 @@ function gearGeo(N,t,o){const g=new THREE.ExtrudeGeometry(gearShape(N,pr(N),o),{
 
 /* ---------- parts ---------- */
 const parts=[],pick=[];
-function addPart(p){for(const{o}of p.objs)o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.part=p}});p.e=0;p.delay=0;p.home=true;p.i=parts.length;parts.push(p);return p}
+function addPart(p){p.extra=v(0,0,0);for(const{o}of p.objs)o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.part=p}});p.e=0;p.delay=0;p.home=true;p.i=parts.length;parts.push(p);return p}
 function part(id,objs,anchor){const p={id,objs:objs.map(([o,off])=>({o,base:o.position.clone(),off:v(...off)}))};
 for(const{o}of p.objs){bike.add(o);pick.push(o)}addPart(p);p.anchor=new THREE.Object3D();p.anchor.position.copy(anchor);p.objs[0].o.add(p.anchor);return p}
 
@@ -500,10 +500,16 @@ $('#bView').onclick=()=>go(view==='near'?(ride?'ride':exploded?'boom':'full'):'n
 ctl.addEventListener('start',()=>{tw=null});
 
 /* ---------- explode & reassemble ---------- */
-function explode(on){if(busy())return;endCount();exploded=on;const n=parts.length;parts.forEach((p,i)=>{p.home=!on;p.delay=(on?i:n-1-i)*0.05});
+function explode(on){if(busy())return;endCount();exploded=on;const n=parts.length;parts.forEach((p,i)=>{p.home=!on||!p.objs.some(x=>x.off.lengthSq()>0);p.delay=(on?i:n-1-i)*0.05;DK.reset(p)});
 $('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';play(B.wh,0.35,on?1:0.8);go(on?'boom':'full',1.1);
 if(on&&!find)say(S.mode==='play'?T.boomPlay:T.boomLearn)}
 $('#bExplode').onclick=()=>explode(!exploded);
+// drag-to-assemble: 简单 = a big catch zone, any order; 进阶 = a small one, and the parts go on in the order a real bicycle is built
+const DEPS={fork:['frame'],fwheel:['fork'],bar:['fork'],seat:['frame'],rwheel:['frame'],cassette:['rwheel'],crank:['frame'],pedals:['crank'],fd:['frame'],rd:['cassette'],chain:['crank','cassette','rd']};
+const needLine=n=>`先装${n}！`;
+const DK=dragParts(cv,cam,ctl,{scene,parts:()=>parts,can:()=>exploded&&!ride&&!find&&!busy(),radius:p=>p.objs[0].off.length()*(S.mode==='deep'?0.2:0.45),
+need:p=>S.mode==='deep'?(DEPS[p.id]||[]).find(d=>!BYID[d].home)||null:null,onGrab:()=>{select(null);play(B.clack,0.15,1.4)},
+onSnap:p=>install(p),onMiss:()=>play(B.bonk,0.18,1.3),onNeed:(p,m)=>{play(B.bonk,0.25);flash(BYID[m],1200);say(needLine(INFO[m][0]))}});
 function install(p){if(p.home)return;p.home=true;p.delay=0;clack();discover(p);say(INFO[p.id][0]);
 if(parts.every(q=>q.home)){exploded=false;$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';setTimeout(()=>{go('full');ring();celebrate();say(T.built)},700)}}
 
@@ -631,7 +637,7 @@ crankDial(dial,{begin:()=>{if(busy()||count?.st==='guess')return false;endCount(
 /* ---------- tapping the bike ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let tp=null;
 function tapPart(p,ev){if(find){guess(p,ev?.clientX,ev?.clientY);return}
-if(exploded&&S.mode==='play'&&!p.home){install(p);return}
+if(exploded&&S.mode==='play'&&!p.home){flash(p,900);say(T.dragHint);return}
 if(p!==sel)select(p);else speakSel()}
 cv.addEventListener('pointerdown',e=>{tp=e.isPrimary?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
 cv.addEventListener('pointerup',e=>{if(!tp||!e.isPrimary)return;const ok=Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<10&&performance.now()-tp.t<500;tp=null;if(!ok)return;
@@ -670,7 +676,8 @@ if(count){$('#cProg').style.strokeDashoffset=(251.3*(1-clamp(count.st==='run'?co
 gridU.uOff.value=-gTrav;gridU.uMin.value=clamp(1-kmh/18,0,1);
 updChain();
 for(const p of parts){if(p.delay>0)p.delay-=dt;else p.e=clamp(p.e+(p.home?-dt:dt)/0.8,0,1);const k=ease(p.e),bob=Math.sin(time*1.4+p.i*1.7)*0.006*k;
-for(const o of p.objs){o.o.position.copy(o.base).addScaledVector(o.off,k);o.o.position.y+=bob}}
+for(const o of p.objs){o.o.position.copy(o.base).addScaledVector(o.off,k).add(p.extra);o.o.position.y+=bob}}
+DK.update(dt);
 // camera follows the bike on the road
 dBP.copy(bike.position).sub(lastBP);lastBP.copy(bike.position);if(dBP.lengthSq()>0){cam.position.add(dBP);ctl.target.add(dBP);if(tw){tw.p0.add(dBP);tw.p1.add(dBP);tw.t0.add(dBP);tw.t1.add(dBP)}}
 sun.position.copy(bike.position).add(SUN);sun.target.position.copy(bike.position).x+=0.1;sun.target.updateMatrixWorld();
@@ -685,8 +692,8 @@ if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)
 requestAnimationFrame(frame)}
 
 function allLines(){const L=[...Object.values(T),...LEVELS.map(l=>l.goal),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
-for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__bike={lines:allLines,hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
+for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const k in INFO)L.push(needLine(INFO[k][0]));for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
+window.__bike={lines:allLines,pick:(x,y)=>DK.pick(x,y),hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},grip:(id,h)=>{const P=BYID[id],x=P.objs[0];let m=null;x.o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!m)m=q});const a=new THREE.Box3().setFromObject(m||x.o).getCenter(v(0,0,0));if(h)a.sub(x.o.getWorldPosition(v(0,0,0))).add(x.o.parent.localToWorld(x.base.clone()));a.project(cam);return[(a.x+1)/2*innerWidth,(1-a.y)/2*innerHeight]},P:id=>BYID[id],dist:id=>{const x=BYID[id].objs[0];return[x.o.getWorldPosition(v(0,0,0)).distanceTo(x.o.parent.localToWorld(x.base.clone())),x.off.length(),BYID[id].e,BYID[id].home]},state:()=>({cur:profile.cur,pl:K.P.map((p,i)=>({...p,n:K.name(i)})),count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
 function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','deep'].includes(d.mode))S.mode=d.mode;}
 setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,fi:S.fi,ri:S.ri}));
