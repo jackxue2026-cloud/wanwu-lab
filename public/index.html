@@ -65,7 +65,7 @@ body{overflow:auto;background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(
 .kc .sp svg{width:18px;height:18px}
 .kc.no{background:transparent;border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;text-align:center}
 .kc.no .q{font-size:40px;font-weight:800;color:var(--line);line-height:1}.kc.no .h{font-size:14px;color:var(--mut);font-weight:700}
-.feat{flex-direction:row;max-width:760px}.feat .ph{width:46%;aspect-ratio:16/10}.feat .tx{align-content:center}.tagS.new{background:var(--acc)}
+.feat{flex-direction:row;max-width:760px}.feat+.feat{margin-top:14px}.feat .ph{width:46%;aspect-ratio:16/10}.feat .tx{align-content:center}.tagS.new{background:var(--acc)}
 @media (max-width:640px){.feat{flex-direction:column}.feat .ph{width:100%}}
 .foot{margin:30px 0 0;color:var(--mut);font-size:14px;max-width:760px;line-height:1.7}
 .foot b{color:var(--ink)}
@@ -77,6 +77,7 @@ body{overflow:auto;background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(
 <header class="htop"><div><h1>万物原理馆</h1><p class="sub">动手玩一玩，看懂身边的东西是怎么工作的</p></div>
 <div class="hbtn"><div class="lvsw pan" id="lvsw" role="tablist" aria-label="难度"><button data-l="small" role="tab">简单</button><button data-l="big" role="tab">进阶</button></div><button class="bk pan" id="bBook"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>收集册</span></button><button class="rb pan" id="bSound" aria-label="声音和配音"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button></div></header>
 <h2 class="hh">新玩法（试玩版）</h2>
+<a class="ex pan feat" href="bike/index.html?m=chain"><img class="ph" src="thumbs/fix.jpg" alt="小修理工：修好链条去送信"><div class="tx"><h3>小修理工：修好链条去送信<span class="tagS new">新</span><span class="go"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3><p>邮差小周的自行车链条掉了。找出毛病、把链条挂回去，再骑上山坡把信送到！</p></div></a>
 <a class="ex pan feat" href="build/index.html"><img class="ph" src="thumbs/build.jpg" alt="造车送信"><div class="tx"><h3>造车送信<span class="tagS new">试玩</span><span class="go"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></h3><p>用零件拼一辆车，骑出去送信。翻车了、沉了，就回来改一改！</p></div></a>
 <h2 class="hh">选一个去玩</h2>
 <section class="cards" id="cards"></section>

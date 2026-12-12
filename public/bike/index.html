@@ -58,6 +58,28 @@
 @media (max-width:640px){.ratio{white-space:normal}.gears{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.gset button{min-width:40px;height:54px}
 .drive{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 160px)}.map{top:calc(max(16px,env(safe-area-inset-top)) + 128px);width:calc(100% - 24px)}}
 @media (prefers-reduced-motion:reduce){.gears.nudge button{animation:none}}
+/* 小修理工: a job to do with the real bicycle (bike/index.html?m=chain) */
+#app.mis #bExplode,#app.mis #bCount,#app.mis #bFind,#app.mis #bRide,#app.mis .sub{display:none}
+.mjob{position:absolute;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:12px 14px;display:flex;gap:12px;align-items:center}
+.mjob .av{flex:none;width:58px;height:58px;border-radius:50%;background:#2f9e5b;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.mjob .mb{flex:1;min-width:0}
+.mjob .ms{display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.mjob .ms span{font-size:12px;font-weight:800;color:var(--mut);padding:2px 8px;border-radius:99px;border:1.5px solid var(--line)}
+.mjob .ms span.on{color:#fff;background:var(--acc);border-color:var(--acc)}.mjob .ms span.ok{color:#2f9e5b;border-color:#2f9e5b}
+.mjob .mt2{font-size:18px;font-weight:800;line-height:1.35}
+.mjob .mgo{flex:none;height:56px;padding:0 18px;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-weight:800;animation:nudge 1.2s ease-in-out infinite}
+.mjob .mre{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--mut)}
+.mdone{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;padding:18px 20px;border-radius:26px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.mdone h2{margin:0;font-size:30px;font-weight:800}.mdone .ds{color:var(--mut);font-weight:700;margin:4px 0 12px}
+.manual{border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.manual h3{margin:0 0 6px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}.manual h3 svg{width:20px;height:20px}
+.manual p{margin:6px 0;font-size:16px;line-height:1.55}.manual b{color:var(--acc)}
+.mnext{margin-top:12px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,#f2b705 18%,transparent);font-weight:700;font-size:15px}
+.dacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.dacts button,.dacts a{height:52px;padding:0 18px;border-radius:16px;border:2px solid var(--line);font-size:17px;font-weight:800;display:flex;align-items:center;color:var(--ink);text-decoration:none}
+.dacts .bpri{background:var(--acc);border-color:var(--acc);color:#fff}
+
+@media (max-width:640px){.mjob{top:calc(max(16px,env(safe-area-inset-top)) + 128px)}.mjob .av{width:44px;height:44px;font-size:20px}.mjob .mt2{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.mjob .mgo{animation:none}}
 </style>
 </head>
 <body>
@@ -122,6 +144,11 @@
 <div class="ov pan" id="done" hidden>
 <div><div class="cn" id="dT">到终点啦！</div><div class="dstars" id="dStars"></div><div class="cs" id="dSub"></div><div class="board" id="dBoard"></div><div class="acts"><button class="pri" id="dNext" hidden>下一关</button><button id="dAgain">再骑一次</button><button id="dLv">选关</button><button id="dHome">回车间</button></div></div>
 </div>
+<div class="mjob pan" id="mis" hidden><div class="av" aria-hidden="true">周</div><div class="mb"><div class="ms" id="misS"></div><div class="mt2" id="misT"></div></div><button class="mgo" id="misGo" hidden>出发送信</button><button class="mre" id="misSay" aria-label="再听一遍"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+<div class="mdone pan" id="mDone" hidden><h2 id="mdT">信送到啦！</h2><div class="ds" id="mdS"></div>
+<div class="manual"><h3><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>修车手册 · 链条和齿轮</h3><div id="mdM"></div></div>
+<div class="mnext" id="mdN"></div>
+<div class="dacts"><button class="bpri" id="mdAgain">再修一次</button><button id="mdShop">去车间随便玩</button><a href="../index.html">回首页</a></div></div>
 <div class="toast pan" id="toast" hidden></div>
 </div>
 <script>window.__lt=setTimeout(()=>{const m=document.getElementById('lmsg');if(m)m.textContent='加载有点慢：请检查网络，然后刷新页面'},12000)</script>
@@ -192,6 +219,11 @@ stuck:'太重啦，踩不动！换到左边轻松的档试试。',stuckDeep:'坡
 climbed:'爬上来啦！',dplay:'下坡啦，不用踩也会跑！',dlearn:'下坡啦！不用踩，车自己会跑。听，飞轮在咔咔响。',finish:'到终点啦！你真棒！',
 fWrong:'不是它哦，再找找看。',fDone:'全都找到啦！你真厉害！',all:'十二个零件，你全都认识啦！',
 guessQ:'猜一猜：脚踏转一圈，后轮会转几圈？',calcQ:'算一算：脚踏转一圈，后轮会转几圈？',gRight:'猜对啦！',gNear:'很接近！',gOff:'没想到吧？原来是这样。',cRight:'算对啦！',cWrong:'没算对，再看看齿数。',
+mIntro:'我是邮差小周。糟糕，我的自行车坏了！脚一踩，车却不走。你能帮我修一修吗？',mSpin:'先用手指转一转脚踏，看看哪里不对劲。',
+mNoGo:'脚踏在转，后轮却一动不动！点一点，找找是哪个零件出了毛病。',mFound:'找到了！链条掉下来了。没有链条，脚上的力气就送不到后轮。',
+mDrag:'按住链条，把它挂回齿轮上。',mFixed:'挂上啦！再转一转脚踏试试。',mTest:'后轮转起来了！链条把脚上的力气，从前面的牙盘送到了后轮。',
+mGoal:'把信送到山顶的邮筒！转动脚踏，出发！',mStuck:'坡太陡，踩不动了！把后面换到最大的那个齿轮试试。',mStuckDeep:'需要的力气超过了你的力气。后面的齿轮越大，传动比越小，踩起来越轻松。',
+mDone:'信送到啦！你修好了链条，还学会了用换挡爬坡。',mNext:'下一个任务：山顶灯塔的灯不亮了。',
 record:'新纪录！你比上次更快了！',allTasks:'所有任务都完成啦！你是自行车高手！'};
 const TASKS=[['finish','骑到终点'],['climb','爬上大坡'],['shift2','最多换两次挡，骑到终点'],['nored','力气条一直不变红，骑到终点'],['fast','25 秒内骑到终点'],['speed','下坡超过每小时 40 公里'],['guess','数一数：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 12 个零件']];
 const {MEDAL,CROWN,STAR}=ICON;
@@ -357,6 +389,8 @@ const rol=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0037,0.0037,0.008
 const plIn=new THREE.InstancedMesh(plateG,M.plate,NL),plOut=new THREE.InstancedMesh(plateG,M.steel,NL);
 [rol,plIn,plOut].forEach(m=>{m.frustumCulled=false;ch.add(m)});
 part('chain',[[ch,[0,0.3,0.17]]],v(-0.2,0.405,0.05));
+// 小修理工: a chain lying on the floor is thin and hard to hit with a finger, so it gets a big invisible handle
+const chPick=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.07,0.32),new THREE.MeshBasicMaterial({visible:false}));chPick.position.set(-0.19,0.03,0.06);chPick.visible=false;chPick.userData.noGhost=true;ch.add(chPick);
 INFO.chain[2]=INFO.chain[2].replace('{N}',NL);
 
 // rear derailleur
@@ -412,20 +446,22 @@ course.add(mesh(new THREE.BoxGeometry(0.18,0.004,1.6),whiteM,v(X0+0.9,hgt(X0+0.9
 if(C!==FREE){const mb=new THREE.Group(),y0=hgt(XEND+0.4);mb.add(mesh(new THREE.CylinderGeometry(0.035,0.035,1.0,10),pole,v(0,0.5,0)),mesh(new RoundedBoxGeometry(0.36,0.3,0.26,3,0.04),boxM,v(0,1.12,0)),mesh(new THREE.BoxGeometry(0.2,0.025,0.012),M.dark,v(0,1.18,0.131)));
 const fg=mesh(new THREE.PlaneGeometry(0.16,0.1),flagM,v(0.2,1.3,0.0));mb.add(fg,mesh(new THREE.CylinderGeometry(0.008,0.008,0.24,6),pole,v(0.19,1.2,0)));mb.position.set(XEND+0.4,y0,1.05);mb.traverse(o=>{if(o.isMesh)o.castShadow=true});course.add(mb)}}
 /* ---------- chain update ---------- */
-let fCur=1,rCur=3,crank=0,lastCrank=0,chainT=0,cogPh=0,wPh=0,wVel=6,gTrav=0,auto=false,autoV=0,intro=2.2,effort=0,crVel=0,engT=0,tick=0,exploded=false,view='full',sel=null,count=null,find=null,ride=null,cache={},fingerAcc=0,wf=0;
-const pts=Array.from({length:NL},()=>[0,0,0,0]);
+let fCur=1,rCur=3,crank=0,lastCrank=0,chainT=0,cogPh=0,wPh=0,wVel=6,gTrav=0,auto=false,autoV=0,intro=2.2,effort=0,crVel=0,engT=0,tick=0,exploded=false,view='full',sel=null,count=null,find=null,ride=null,cache={},fingerAcc=0,wf=0,MIS=null;
+const pts=Array.from({length:NL},()=>[0,0,0,0]);let sag=0;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_p=v(0,0,0),_s=v(1,1,1),_e=new THREE.Euler();
 function updChain(){
 const rA=lerpA(FR.map(pr),fCur),zA=lerpA(FZ,fCur),rB=lerpA(RR.map(pr),rCur),zB=lerpA(RZ,rCur);
 const k=rA.toFixed(6)+rB.toFixed(6);let c=cache[k];if(!c){c={th:solve(rA,rB)};cache={};cache[k]=c}
 const pa=path(rA,rB,c.th,zA,zB),sp=pa.L/NL,first=[-1,-1,-1,-1,-1,-1,-1,-1];
 for(let i=0;i<NL;i++){at(pa,mod(chainT+i*sp,pa.L),pts[i]);const sg=pts[i][3];if(first[sg]<0)first[sg]=i}
+if(sag>0)for(let i=0;i<NL;i++){const q=pts[i],k=ease(sag),gy=0.012-(ch.position.y-BYID.chain.objs[0].base.y);q[2]+=k*((q[1]-0.26)*0.95+Math.sin(i*0.9)*0.006);q[1]+=k*(gy+Math.abs(Math.sin(i*0.37))*0.008-q[1])}
 for(let i=0;i<NL;i++){const a=pts[i],b=pts[(i+1)%NL];_p.set(a[0],a[1],a[2]);_m.makeTranslation(_p);rol.setMatrixAt(i,_m);
 const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);_q.setFromEuler(_e.set(0,0,Math.atan2(dy,dx)));_s.set(L/P,1,1);
 const inner=i%2===0,off=inner?0.0045:0.0058,mz=(a[2]+b[2])/2,im=inner?plIn:plOut;
 _p.set((a[0]+b[0])/2,(a[1]+b[1])/2,mz+off);_m.compose(_p,_q,_s);im.setMatrixAt(i,_m);_p.z=mz-off;_m.compose(_p,_q,_s);im.setMatrixAt(i^1,_m)}
 rol.instanceMatrix.needsUpdate=plIn.instanceMatrix.needsUpdate=plOut.instanceMatrix.needsUpdate=true;
 const ang=(i,cx,cy)=>Math.atan2(pts[i][1]-cy,pts[i][0]-cx),fe=Math.round(fCur),re=Math.round(rCur);
+if(sag>0)first.fill(-1);
 if(first[0]>=0)(fe?rgB:rgS).rotation.z=mod(ang(first[0],0,BY)+crank,TAU/FR[fe]);
 if(first[6]>=0)csA.rotation.z=mod(ang(first[6],RX,RW)+cogPh,TAU/RR[re]);
 cage.position.set(pa.J[0],pa.J[1],zB);cage.rotation.z=c.th;
@@ -488,7 +524,7 @@ for(const p of parts){const d=document.createElement('div');d.className='lb';d.t
 /* ---------- camera views ---------- */
 const VIEWS={full:{t:[0.1,0.47,0.02],d:[0.32,0.2,1],w:1.95,h:1.0},near:{t:[-0.19,0.31,0.04],d:[0.32,0.24,1],w:0.8,h:0.46},boom:{t:[0.14,0.47,0.08],d:[0.72,0.42,1],w:2.9,h:1.3},ride:{t:[0.5,0.55,0],d:[0.16,0.24,1],w:3.6,h:1.7}};
 function free(){const H=innerHeight;let t=$('.top').getBoundingClientRect().bottom;if(innerWidth<=640||H<=520)t=Math.max(t,$('.tools').getBoundingClientRect().bottom);
-for(const e of[$('#find'),$('#count'),$('#map')])if(!e.hidden)t=Math.max(t,e.getBoundingClientRect().bottom);
+for(const e of[$('#find'),$('#count'),$('#map'),$('#mis')])if(!e.hidden)t=Math.max(t,e.getBoundingClientRect().bottom);
 let b=H;for(const e of[$('.gears'),$('.drive')]){const r=e.getBoundingClientRect();if(r.height)b=Math.min(b,r.top)}return{t:t+8,b:b-8,H}}
 function pose(name){const V=VIEWS[name],f=free(),fh=Math.max(0.3,(f.b-f.t)/f.H),off=((f.H-f.b)-f.t)/2/f.H,tv=Math.tan(THREE.MathUtils.degToRad(cam.fov)/2);
 const dist=Math.max(V.h/2/(tv*fh),V.w*(cam.aspect<0.8&&name==='boom'?1.18:1)/2/(tv*cam.aspect))*1.05,dir=v(...V.d).normalize(),t=v(...V.t).add(bike.position);t.y-=2*dist*tv*off;return{p:t.clone().addScaledVector(dir,dist),t}}
@@ -506,10 +542,10 @@ $('#bExplode').onclick=()=>explode(!exploded);
 // drag-to-assemble: 简单 = a big catch zone, any order; 进阶 = a small one, and the parts go on in the order a real bicycle is built
 const DEPS={fork:['frame'],fwheel:['fork'],bar:['fork'],seat:['frame'],rwheel:['frame'],cassette:['rwheel'],crank:['frame'],pedals:['crank'],fd:['frame'],rd:['cassette'],chain:['crank','cassette','rd']};
 const needLine=n=>`先装${n}！`;
-const DK=dragParts(cv,cam,ctl,{scene,parts:()=>parts,can:()=>exploded&&!ride&&!find&&!busy(),radius:p=>p.objs[0].off.length()*(S.mode==='deep'?0.2:0.45),
-need:p=>S.mode==='deep'?(DEPS[p.id]||[]).find(d=>!BYID[d].home)||null:null,onGrab:()=>{select(null);play(B.clack,0.15,1.4)},
+const DK=dragParts(cv,cam,ctl,{scene,parts:()=>parts,can:()=>(exploded||MIS?.st==='fix')&&!ride&&!find&&!busy(),radius:p=>p.objs[0].off.length()*(S.mode==='deep'?0.2:0.45),
+need:p=>S.mode==='deep'?(DEPS[p.id]||[]).find(d=>!BYID[d].home)||null:null,onGrab:p=>{select(null);play(B.clack,0.15,1.4);if(MIS&&p.id==='chain'){const s0=sag;sag=0;updChain();sag=s0}},
 onSnap:p=>install(p),onMiss:()=>play(B.bonk,0.18,1.3),onNeed:(p,m)=>{play(B.bonk,0.25);flash(BYID[m],1200);say(needLine(INFO[m][0]))}});
-function install(p){if(p.home)return;p.home=true;p.delay=0;clack();discover(p);say(INFO[p.id][0]);
+function install(p){if(p.home)return;p.home=true;p.delay=0;clack();if(MIS){discover(p);misFixed();return}discover(p);say(INFO[p.id][0]);
 if(parts.every(q=>q.home)){exploded=false;$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';setTimeout(()=>{go('full');ring();celebrate();say(T.built)},700)}}
 
 /* ---------- modes ---------- */
@@ -589,7 +625,7 @@ basket.visible=false;$('#bRide').classList.remove('on');$('#bRide span').textCon
 $('#bRide').onclick=()=>ride?endRide():$('#lvls').hidden?pickLevel():closeLevels();
 $('#dAgain').onclick=()=>startRide(C);$('#dHome').onclick=()=>endRide();
 $('#dLv').onclick=pickLevel;$('#dNext').onclick=()=>{const i=LEVELS.indexOf(C);if(LEVELS[i+1]&&lvOpen(i+1))startRide(LEVELS[i+1]);else pickLevel()};
-function finishRide(r){celebrate();ring();const t=+r.t.toFixed(1),als=[K.award('finish')];
+function finishRide(r){if(MIS){misDone(r);return}celebrate();ring();const t=+r.t.toFixed(1),als=[K.award('finish')];
 if(C===FREE||C.id==='l8'){if(r.shifts<=2)als.push(K.award('shift2'));if(!r.red)als.push(K.award('nored'));if(t<=25)als.push(K.award('fast'))}
 if(C.cargo)K.card('b-cargo');
 let head,sub=`用了 ${t.toFixed(1)} 秒`+(isBig()?` · 最快 ${(r.vmax*3.6).toFixed(0)} km/h · 换挡 ${r.shifts} 次`:''),best;
@@ -621,7 +657,7 @@ if(!r.done){if(ped&&kmh>=25&&ratio()>=3&&Math.abs(g)<3)K.card('b-high');if(!ped&
 if(MUD&&!r.mudOk&&r.x>MUD[1]){r.mudOk=true;K.card('b-mud')}}
 // hints & milestones: 简单 hears a hint the first time the bike gets stuck, 进阶 only from the second time (the gears wiggle every time)
 r.stuckT=stuck&&r.v<0.4?r.stuckT+dt:0;
-if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckN++;r.stuckOn=r.x<(CRESTS[0]??1e9)?0:1;if(ratio()>=3.5)K.card('b-odd-stuck');if(!isBig()||r.stuckN>1)say(isBig()?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
+if(r.stuckT>1.1&&time-r.hintT>8){r.hintT=time;r.stuckN++;r.stuckOn=r.x<(CRESTS[0]??1e9)?0:1;if(ratio()>=3.5)K.card('b-odd-stuck');if(MIS)say(isBig()?T.mStuckDeep:T.mStuck);else if(!isBig()||r.stuckN>1)say(isBig()?T.stuckDeep:T.stuck);$('.gears').classList.remove('nudge');void $('.gears').offsetWidth;$('.gears').classList.add('nudge')}
 if(r.crest<CRESTS.length&&r.x>CRESTS[r.crest]){const last=r.crest===CRESTS.length-1,al=(C===FREE||C.id==='l8')&&last?K.award('climb'):null;if(ratio()<=1.5)K.card('b-low');
 if(al||r.stuckOn===r.crest||!isBig()){say(T.climbed,al);burst(innerWidth/2,innerHeight*0.4,40);play(B.chime,0.25)}r.crest++}
 if(r.desc<DESC.length&&r.x>DESC[r.desc]+1){if(r.desc===0&&!isBig())say(T.dplay);r.desc++}
@@ -635,7 +671,7 @@ crankDial(dial,{begin:()=>{if(busy()||count?.st==='guess')return false;endCount(
 
 /* ---------- tapping the bike ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let tp=null;
-function tapPart(p,ev){if(find){guess(p,ev?.clientX,ev?.clientY);return}
+function tapPart(p,ev){if(MIS&&misTap(p))return;if(find){guess(p,ev?.clientX,ev?.clientY);return}
 if(exploded&&S.mode==='play'&&!p.home){flash(p,900);say(T.dragHint);return}
 if(p!==sel)select(p);else speakSel()}
 cv.addEventListener('pointerdown',e=>{tp=e.isPrimary?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
@@ -658,7 +694,7 @@ const counting=!ride&&count&&runCount(dt);
 if(ride)rideStep(dt);
 else if(!counting){if(intro>0){intro-=dt;auto=intro>0}autoV+=((auto?TAU:0)-autoV)*(1-Math.exp(-dt*5));crank+=autoV*dt}
 const rA=lerpA(FR.map(pr),fCur),rB=lerpA(RR.map(pr),rCur),dC=crank-lastCrank;lastCrank=crank;
-const dS=dC*rA,dCog=dS/rB;chainT+=dS;cogPh+=dCog;const cogV=dCog/Math.max(dt,1e-3);crVel+=(dC/Math.max(dt,1e-3)-crVel)*(1-Math.exp(-dt*6));
+const dS=MIS&&!BYID.chain.home?0:dC*rA,dCog=dS/rB;chainT+=dS;cogPh+=dCog;const cogV=dCog/Math.max(dt,1e-3);crVel+=(dC/Math.max(dt,1e-3)-crVel)*(1-Math.exp(-dt*6));
 if(!ride&&!counting){if(cogV>wVel+0.01&&dC>0){wVel=cogV;wPh+=dCog;engT=0.25}else{engT-=dt;wVel*=Math.exp(-0.16*dt);if(wVel<0.03)wVel=0;wPh+=wVel*dt}}
 else if(counting)engT=0.25;else engT=(wf>0.6&&cogV>=wVel-0.05)?0.25:engT-dt;
 if(engT<0&&wVel-cogV>0.8){tick+=(wVel-cogV)/TAU*18*dt;let n=0;while(tick>=1&&n<3){tick--;n++;play(B.tick,0.11,0.9+Math.random()*0.2);if(spun&&++ticks===40)K.card('b-click')}if(tick>3)tick=0}
@@ -687,14 +723,46 @@ R.render(scene,cam);drawFx(dt);
 const W=innerWidth,H=innerHeight;
 for(const p of parts){if(ride||find||S.mode==='play'||p.e<0.95){p.lb.classList.remove('on');continue}p.anchor.getWorldPosition(wv).project(cam);
 if(wv.z>1){p.lb.classList.remove('on');continue}p.lb.classList.add('on');p.lb.style.transform=`translate(${((wv.x+1)/2*W).toFixed(1)}px,${((1-wv.y)/2*H).toFixed(1)}px) translate(-50%,-140%)`}
+if(MIS)misTick(dt);
 if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)}
 requestAnimationFrame(frame)}
 
+/* ---------- 小修理工: 修好链条去送信 (index.html?m=chain) ---------- */
+// one job with the real bicycle: the chain has fallen off → spin the pedals and see the wheel stand still → find the broken part →
+// hang the chain back on → spin again, the wheel turns → ride up a hill in the hardest gear, get stuck, shift to the biggest cog, deliver the letter
+const MC={id:'mchain',name:'送信去山顶',goal:T.mGoal,end:50,hills:[[12,30,3.1]],t:[0,0]};
+const MSTEP=['找毛病','修链条','试一试','去送信'],MSI={look:0,find:0,fix:1,test:2,go:3,ride:3,done:4};
+const okLine=n=>`${n}好好的，不是它。`;
+const misOn=new URLSearchParams(location.search).get('m')==='chain';
+function misUI(text){const i=MSI[MIS.st];$('#misS').innerHTML=MSTEP.map((w,k)=>`<span class="${k<i?'ok':k===i?'on':''}">${k<i?'✓ ':''}${w}</span>`).join('');if(text!=null){$('#misT').textContent=text;MIS.line=text}
+$('#misGo').hidden=MIS.st!=='go';$('#mis').hidden=MIS.st==='ride'||MIS.st==='done';requestAnimationFrame(()=>{if(!ride)go(view,0.5)})}
+function misStart(){if(ride)endRide(true);$('#mDone').hidden=true;select(null);app.classList.add('mis');
+const ck=BYID.chain,o=ck.objs[0];o.off.set(0,0,0.35);ck.home=false;ck.e=1;ck.delay=0;DK.reset(ck);chPick.visible=true;chPick.userData.part=ck;sag=1;
+S.fi=fCur=1;S.ri=rCur=6;gearUI();crank=lastCrank=0;wVel=0;intro=0;auto=false;
+MIS={st:'look',c0:crank,t:0,said:0};misUI(T.mSpin);go('full',0.8);say(T.mIntro,T.mSpin)}
+function misTap(p){const st=MIS.st;if(st!=='look'&&st!=='find')return false;
+if(p.id==='chain'){MIS.st='fix';flash(p,2400);play(B.chime,0.3);discover(p);misUI(T.mDrag);say(T.mFound,T.mDrag);return true}
+flash(p,800);play(B.bonk,0.2);say(okLine(INFO[p.id][0]));return true}
+function misFixed(){const ck=BYID.chain;chPick.visible=false;MIS.st='test';MIS.c0=crank;misUI(T.mFixed);play(B.chime,0.3);burst(innerWidth/2,innerHeight*0.45,40);say(T.mFixed);
+setTimeout(()=>ck.objs[0].off.set(0,0.3,0.17),1200)}
+function misTick(dt){const st=MIS.st,ck=BYID.chain;
+sag=ck.home?Math.max(0,sag-dt*2.5):clamp(DK.dist(ck)/0.35*1.4-0.15,0,1);
+if(st==='look'&&Math.abs(crank-MIS.c0)>TAU*1.2){MIS.st='find';misUI(T.mNoGo);say(T.mNoGo)}
+if(st==='test'&&wVel>4){MIS.st='go';misUI(T.mTest);ring();say(T.mTest)}}
+function misRide(){if(MIS.st!=='go')return;MIS.st='ride';misUI();startRide(MC);$('#goal').hidden=true;$('#lvN').textContent='送信去山顶'}
+$('#misGo').onclick=misRide;$('#misSay').onclick=()=>MIS&&say(MIS.line);
+function misDone(r){MIS.st='done';misUI();celebrate();ring();store.set('mChain',1);const deep=isBig(),t=r.t.toFixed(0);
+$('#mdS').textContent=`用了 ${t} 秒`+(deep?` · 换挡 ${r.shifts} 次`:'');
+$('#mdM').innerHTML=deep?`<p><b>链条</b>把牙盘的转动送到后轮：链条掉了，脚踏只会空转。</p><p>传动比 = 前齿数 ÷ 后齿数。46 ÷ 11 = <b>4.18</b>：踩一圈后轮转 4 圈多，跑得快，但脚上要用很大的力气。46 ÷ 28 = <b>1.64</b>：每圈走得近，力气却小得多，所以能爬上陡坡。</p>`
+:`<p><b>链条</b>把脚上的力气送到后轮。链条掉了，脚踏只会空转，车就不走。</p><p>后面的齿轮<b>越大</b>，踩起来越轻松，适合爬坡；<b>越小</b>，跑得越快，但脚上更费力。</p>`;
+$('#mdN').textContent='下一个任务：山顶灯塔的灯不亮了……（还在做）';$('#mDone').hidden=false;say(T.mDone,T.mNext)}
+$('#mdAgain').onclick=()=>misStart();
+$('#mdShop').onclick=()=>{location.href='index.html'};
 function allLines(){const L=[...Object.values(T),...LEVELS.map(l=>l.goal),...Object.values(VOICES).map(x=>x[1])];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}
-for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const k in INFO)L.push(needLine(INFO[k][0]));for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__bike={lines:allLines,pick:(x,y)=>DK.pick(x,y),hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},grip:(id,h)=>{const P=BYID[id],x=P.objs[0];let m=null;x.o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!m)m=q});const a=new THREE.Box3().setFromObject(m||x.o).getCenter(v(0,0,0));if(h)a.sub(x.o.getWorldPosition(v(0,0,0))).add(x.o.parent.localToWorld(x.base.clone()));a.project(cam);return[(a.x+1)/2*innerWidth,(1-a.y)/2*innerHeight]},P:id=>BYID[id],dist:id=>{const x=BYID[id].objs[0];return[x.o.getWorldPosition(v(0,0,0)).distanceTo(x.o.parent.localToWorld(x.base.clone())),x.off.length(),BYID[id].e,BYID[id].home]},state:()=>({cur:profile.cur,pl:K.P,count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
+for(let i=1;i<=5;i++)L.push(CNN[i]+'圈！');for(const k in INFO)L.push(needLine(INFO[k][0]),okLine(INFO[k][0]));for(const f of FR)for(const r of RR)L.push(resLine(f/r));COLORS.forEach(c=>L.push(colorLine(c[0])));TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
+window.__bike={lines:allLines,auto:b=>{auto=b},mis:()=>MIS&&{st:MIS.st,sag},misGo:misRide,tap:id=>tapPart(BYID[id]),gear:(f,r)=>setGear(f,r),pick:(x,y)=>DK.pick(x,y),hash:hsh,jump:x=>{if(ride){ride.x=x;ride.started=true}},pt:id=>{BYID[id].objs[0].o.getWorldPosition(wv).project(cam);return[(wv.x+1)/2*innerWidth,(1-wv.y)/2*innerHeight]},grip:(id,h)=>{const P=BYID[id],x=P.objs[0];let m=null;x.o.traverse(q=>{if(q.isMesh&&!q.isInstancedMesh&&!m)m=q});const a=new THREE.Box3().setFromObject(m||x.o).getCenter(v(0,0,0));if(h)a.sub(x.o.getWorldPosition(v(0,0,0))).add(x.o.parent.localToWorld(x.base.clone()));a.project(cam);return[(a.x+1)/2*innerWidth,(1-a.y)/2*innerHeight]},P:id=>BYID[id],dist:id=>{const x=BYID[id].objs[0];return[x.o.getWorldPosition(v(0,0,0)).distanceTo(x.o.parent.localToWorld(x.base.clone())),x.off.length(),BYID[id].e,BYID[id].home]},state:()=>({cur:profile.cur,pl:K.P,count:count&&count.st,home:parts.filter(p=>p.home).length,ride:ride&&{x:ride.x,v:ride.v,done:ride.done,req:ride.req},view,found:found.size,find:!!find})};
 function start(d){if(d&&typeof d==='object'){if(FR[d.fi]!=null)S.fi=fCur=d.fi;if(RR[d.ri]!=null)S.ri=rCur=d.ri;if(['play','deep'].includes(d.mode))S.mode=d.mode;}
-setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame)}
+setMode(S.mode,false);gearUI();voiceUI();K.plUI();setColor(COLORS[S.color]?S.color:0,false);resize();requestAnimationFrame(frame);if(misOn)misStart()}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,fi:S.fi,ri:S.ri}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

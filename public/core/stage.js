@@ -98,7 +98,7 @@ const nowWorld=(p,out)=>p.objs[0].o.getWorldPosition(out);
 // a see-through copy of the part, standing where it belongs
 function makeGhost(p){const g=new THREE.Group(),m4=new THREE.Matrix4(),inv=new THREE.Matrix4(),home=new THREE.Matrix4();
 for(const{o:x,base}of p.objs){x.updateWorldMatrix(true,true);inv.copy(x.matrixWorld).invert();home.compose(base,x.quaternion,x.scale).premultiply(x.parent.matrixWorld);
-x.traverse(m=>{if(!m.isMesh||!m.visible)return;const c=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,ghostM,m.count):new THREE.Mesh(m.geometry,ghostM);
+x.traverse(m=>{if(!m.isMesh||!m.visible||m.userData.noGhost)return;const c=m.isInstancedMesh?new THREE.InstancedMesh(m.geometry,ghostM,m.count):new THREE.Mesh(m.geometry,ghostM);
 if(m.isInstancedMesh){c.instanceMatrix.copy(m.instanceMatrix);c.frustumCulled=false}c.matrixAutoUpdate=false;c.matrix.copy(home).multiply(m4.copy(inv).multiply(m.matrixWorld));c.userData.noPick=true;c.renderOrder=2;g.add(c)})}
 o.scene.add(g);return g}
 function dropGhost(){if(ghost){o.scene.remove(ghost);ghost=null}}
@@ -114,7 +114,7 @@ const px=(q,e)=>{const r=cv.getBoundingClientRect(),s=sv.copy(q).project(cam);re
 // a part's name tag floats over it, so pressing the tag picks the part up too (a plain tap still opens its card)
 document.addEventListener('pointerdown',e=>{if(drag||!e.isPrimary)return;const t=e.target.closest&&e.target.closest('.lb');if(!t)return;
 const p=o.parts().find(q=>q.lb===t);if(!p||p.home||p.e<=0.9||!o.can(p))return;pos(e);cam.getWorldDirection(w);plane.setFromNormalAndCoplanarPoint(w,nowWorld(p,hw));if(ray.ray.intersectPlane(plane,hit))begin(p,e,hit.clone())},{capture:true});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;ghost=makeGhost(drag.p);o.onGrab?.(drag.p)}
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.moved=true;o.onGrab?.(drag.p);ghost=makeGhost(drag.p)}
 pos(e);if(!ray.ray.intersectPlane(plane,hit)||!ray.ray.intersectPlane(planeH,qh))return;hit.lerp(qh,1-Math.min(1,px(drag.hg,e).length()/drag.d0));const p=drag.p,x=p.objs[0],k=ease(p.e);
 // the part's new place, in its parent's space, minus where explode alone would put it
 w.copy(hit).sub(grab);x.o.parent.worldToLocal(w);p.extra.copy(w).sub(x.base).addScaledVector(x.off,-k)});
