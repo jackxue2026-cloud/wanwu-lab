@@ -7,6 +7,10 @@ cd "$(dirname "$0")/.." || exit 1
 
 # 双击打开的终端窗口不一定带着这些路径，Node.js 一般装在这里
 export PATH="/usr/local/bin:/opt/homebrew/bin:$HOME/.volta/bin:$PATH"
+# 离线包里自带的 Node.js 放在 runtime/node，有就优先用它，不用另外安装
+if [ -x "$PWD/runtime/node/bin/node" ]; then
+  export PATH="$PWD/runtime/node/bin:$PATH"
+fi
 if ! command -v node >/dev/null 2>&1 && [ -s "$HOME/.nvm/nvm.sh" ]; then
   . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1
 fi

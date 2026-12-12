@@ -1,11 +1,10 @@
 // Opens a web address in the computer's default browser.
 import { spawn } from 'node:child_process';
-import os from 'node:os';
 
-// Safari on macOS before 26 (Darwin 25) cannot open *.localhost addresses unless /etc/hosts is edited,
-// so older Macs get plain localhost. Chrome, Edge and Firefox handle wanwu.localhost everywhere.
+// Safari cannot reliably open *.localhost addresses without editing /etc/hosts (reported on macOS 26 too),
+// so every Mac gets plain localhost. Chrome, Edge and Firefox handle wanwu.localhost on Windows and Linux.
 export function browserHost() {
-  if (process.platform === 'darwin' && parseInt(os.release(), 10) < 25) return 'localhost';
+  if (process.platform === 'darwin') return 'localhost';
   return 'wanwu.localhost';
 }
 
