@@ -2,8 +2,8 @@
 // or pushes air back (water is driven out through the flood holes, it rises). Cargo makes it heavier; salt makes the water denser.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {$,$$,TAU,clamp,ease,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,soundPanel,players,taskLine,hsh,onTheme} from '../core/core.js';
-import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper} from '../core/stage.js';
+import {$,$$,TAU,clamp,modeOf,ease,ICON,store as cstore,profile,B,mk,onAudio,ac,master,play,clack,say,hush,burst,celebrate,drawFx,soundPanel,players,taskLine,hsh,onTheme} from '../core/core.js';
+import {v,mesh,stage,canvasTex,framer,freeBand,partsKit,tapper,freeCam,dragParts} from '../core/stage.js';
 {
 const app=$('#app'),store=cstore('sub.');
 /* ---------- the model in numbers (grams, millilitres, metres) ---------- */
@@ -28,7 +28,7 @@ cargo:['货物','三块小铜块，每块重 50 克。装上它们，潜水艇�
 salt:['盐','这是一瓶盐。把盐倒进水里，淡水就变成了海水。','海水里溶着盐，每毫升大约重 1.025 克，比淡水重一点。同样大的东西，在海水里受到的浮力更大，所以人在海里更容易浮起来。'],
 glass:['水箱','装满水的玻璃水箱，潜水艇就在里面上上下下。玻璃上的尺子能量出它潜了多深。','水越深，压力越大：每往下 10 厘米，水压大约增加 1 千帕。在真的深海里，每往下 10 米，就多压上一个大气压。']};
 const T={
-modeplay:'玩模式：随便玩吧！拉一拉注射器，看看潜水艇会怎样。',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'深模式：看看重力、浮力和水压。',
+modeplay:'简单模式，出发！',modelearn:'懂模式：点一点零件，我来告诉你潜水艇是怎么沉浮的。',modedeep:'进阶模式：看看重力、浮力和水压。',
 sinkStart:'水流进水舱，潜水艇变重了，往下沉！',sinkPlay:'往下沉啦！',bottom:'咚！沉到水底啦。',bottomDeep:'重力比浮力大，它就一直往下沉，直到碰到水底。',
 rise:'浮上来啦！把水挤出去，潜水艇变轻了。',risePlay:'浮上来啦！',
 hover:'停住啦！浮力和重力一样大，潜水艇就停在水中间。真的潜水艇就是这样悬停的。',
@@ -36,13 +36,13 @@ compress:'越往下，水压越大，水舱里的空气被压小，水就又多�
 bubble:'咕噜咕噜！水舱里的水都挤出去了，多出来的空气变成了泡泡。',
 cargoOn:'装上货物，潜水艇就变重了。',cargo2:'装着两个货物，也浮在水面上！',heavy:'太重啦！水舱里全是空气，也浮不起来。拿掉一个货物，或者往水里加点盐试试。',
 seaS:'加盐！淡水变成了海水。',seaL:'加了盐，淡水变成了海水。海水更重，浮力也更大。',freshS:'换回了淡水。',seaFloat:'海水的浮力更大，三个货物也能浮起来！',
-boomLearn:'先把潜水艇从水里拿出来。点一点任何一个零件，我来告诉你它是做什么的。',boomPlay:'先把潜水艇从水里拿出来。点一点零件，把它装回去。',built:'装好啦！放回水里。',
+boomLearn:'先把潜水艇从水里拿出来。点零件，听它是做什么的；也可以按住零件，拖回原来的位置。',boomPlay:'先把潜水艇从水里拿出来。按住零件，把它拖回发光的位置！',dragHint:'按住零件，把它拖回去！',built:'装好啦！放回水里。',
 guessQ:'潜水艇装了三个货物，沉在水底。猜一猜：往水里加盐，它会怎么样？',calcQ:'算一算：潜水艇和货物一共重 1026 克，排开 1018 毫升水。海水每毫升重 1.025 克，浮力是多少？',
 gPour:'我们来加盐，看看会怎样。',res:'它浮上来了！海水比淡水重，同样大的潜水艇，在海水里受到的浮力更大。',resDeep:'1018 乘以 1.025，大约是 1043 克，比 1026 克大，所以浮上来了。',
 gRight:'猜对啦！',gOff:'没想到吧？',cRight:'算对啦！',cWrong:'没算对，再想想。',
 fWrong:'不是它哦，再找找看。',fDone:'全都找到啦！你真厉害！',all:'十二个零件，你全都认识啦！',allTasks:'所有任务都完成啦！你是潜水小能手！'};
 const TASKS=[['sink','沉到水底'],['rise','从水底浮上来'],['hover','停在水中间 3 秒'],['bubble','推到底，吹出泡泡'],['cargo','装 2 个货物，还浮在水面'],['heavy','装 3 个货物，发现浮不起来'],['sea','在海水里，把 3 个货物浮起来'],['guess','猜一猜：猜对一次'],['find','找一找：5 题全对'],['parts','认识全部 12 个零件']];
-const SUB={play:'随便玩：拉一拉、推一推、装货物 · 4 岁以上',learn:'有讲解：潜水艇怎样沉浮 · 6 岁以上',deep:'看原理：重力、浮力和水压 · 10 岁以上和家长'};
+const SUB={play:'随便玩：拉一拉、推一推、装货物 · 想知道为什么，点卡片上的问号',learn:'随便玩：拉一拉、推一推、装货物 · 想知道为什么，点卡片上的问号',deep:'看原理：重力、浮力和水压'};
 const VOICES={m:'你好，我是云希，我来给你讲潜水艇。',f:'你好，我是晓晓，我来给你讲潜水艇。'};
 const fPrompt=n=>`${n}在哪里？点一点它。`,fRight=n=>`对啦，这就是${n}！`;
 const GOPT={play:[['还是沉在水底',false],['浮上来',true],['沉得更深',false]],deep:[['1000 克',false],['1018 克',false],['1043 克',true],['1060 克',false]]};
@@ -218,9 +218,9 @@ const rings=Array.from({length:10},()=>{const r=mesh(new THREE.RingGeometry(0.88
 let ringI=0;const ring=(x,z,Rm=0.1,o=0.5)=>{const g=rings[ringI++%rings.length];Object.assign(g,{a:0,R:Rm,x,z,o});g.r.visible=true};
 
 /* ---------- state ---------- */
-const S={mode:'play',sea:false,cargo:[false,false,false]};
+const S={mode:modeOf(),sea:false,cargo:[false,false,false]};
 let p=0,pT=0,wb=0,y=WS,vy=0,flow=0,Bg=1000,Wg=880,net=0,seaK=0,liftK=0,liftT=0,pendingBoom=false,exploded=false,boomPlay=false,sel=null,find=null,guess=null,pour=null,cardT=0,time=0,quietT=1.2,fastSink=false,propW=0,propA=0,lastVis=null,pushX=0,frac=1;
-const loadFound=()=>new Set(store.get('found'+profile.cur,[]));let found=loadFound();
+const loadFound=()=>new Set(store.get('found0',[]));let found=loadFound();
 const ev={sinkSaid:false,wasBottom:false,bottomAt:-99,hoverT:0,hoverSaid:false,heavyT:0,heavyAt:-99,c2T:0,seaT:0,compSaid:false,cargoSaid:false,surfTop:true,bubSaid:false};
 const nCargo=()=>cargo.filter(c=>c.on&&c.s>0.98).length;
 const rho=()=>1+(SEA-1)*seaK;
@@ -236,7 +236,7 @@ B.shake=mk(1.4,t=>{const ph=(t*9)%1;return(Math.random()*2-1)*Math.exp(-ph*28)*0
 const nb=mk(2,()=>Math.random()*2-1),src=a.createBufferSource();src.buffer=nb;src.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=300;f.Q.value=1.6;const g=a.createGain();g.gain.value=0;src.connect(f).connect(g).connect(master);src.start();gur={f,g}});
 
 /* ---------- players, sound popover ---------- */
-const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks,onPlayer:()=>{found=loadFound();if(sel)select(null)}});
+const KIT=players({id:'sub',tasks:TASKS,allTasks:T.allTasks});
 const award=id=>KIT.award(id);
 const voiceUI=soundPanel(VOICES);
 
@@ -251,11 +251,12 @@ $$('[data-sea]').forEach(b=>b.onclick=()=>{const s=b.dataset.sea==='1';if(s===S.
 function startPour(done){if(pour)return;pour={k:0,set:false,done};play(B.wh,0.25,1.1)}
 
 /* ---------- selection & card ---------- */
-function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found'+profile.cur,[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
+function discover(p){if(found.has(p.id))return false;found.add(p.id);store.set('found0',[...found]);play(B.chime,0.18,1.2);if(found.size===PK.parts.length)setTimeout(()=>{celebrate();say(T.all,award('parts'))},2600);return true}
 function select(p,speak=true){if(sel)PK.mark(sel,false);sel=p;if(!p){$('#card').hidden=true;return}PK.mark(p,true);const[n,a,b]=INFO[p.id],isNew=discover(p);
 $('#cT').textContent=n;$('#cD').textContent=a;$('#cE').textContent=b;$('#cN').hidden=!isNew;$('#cN').textContent=`新发现 ${found.size}/${PK.parts.length}`;$('#card').hidden=false;cardT=S.mode==='play'?3:0;if(speak)speakSel()}
-function speakSel(){if(!sel)return;const[n,a,b]=INFO[sel.id];S.mode==='play'?say(n):say(n,S.mode==='learn'?a:b)}
-$('#cX').onclick=()=>select(null);$('#cSay').onclick=speakSel;
+function speakSel(){if(!sel)return;say(INFO[sel.id][0])}
+function explain(){if(!sel)return;const[n,a,b]=INFO[sel.id];cardT=0;say(n,S.mode==='deep'?b:a)}
+$('#cX').onclick=()=>select(null);$('#cSay').onclick=explain;
 
 /* ---------- camera ---------- */
 const visY=()=>y+(LY-y)*ease(clamp(liftK,0,1));
@@ -263,13 +264,20 @@ const FULL={t:[0.06,0.235,0],d:[0,0.2,1],w:1.34,h:0.47},FULLP={t:[0.03,0.25,0],d
 const VIEWS={get full(){return cam.aspect<0.62?FULLP:FULL},get near(){return{t:[SX+0.01,visY(),0],d:[0.22,0.22,1],w:0.46,h:0.22}},get boom(){return cam.aspect<0.62?BOOMP:BOOM},thumb:{t:[0.04,0.24,0],d:[-0.32,0.3,1],w:1.26,h:0.54}};
 const free=()=>freeBand([$('.top'),$('#find'),$('#guess')],[$('.loads'),$('.drive')],$('.tools'),[$('.tools')]);
 const F=framer(cam,ctl,VIEWS,free);let dragging=false;ctl.addEventListener('start',()=>dragging=true);ctl.addEventListener('end',()=>dragging=false);
+freeCam(ctl,{center:()=>v(0,0.25,0),radius:0.8,reset:()=>F.go(F.view,0.7)});
 $('#bView').onclick=()=>{F.go(F.view==='near'?(exploded?'boom':'full'):'near');viewUI()};
 const viewUI=()=>$('#bView span').textContent=F.view==='near'?'全部':'近看';
 
 /* ---------- take apart: lift the submarine out of the water first ---------- */
-function explode(on){if(locked()&&on)return;if(guess)endGuess();if(on===exploded)return;exploded=on;boomPlay=on&&S.mode==='play';$('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';
+function explode(on){if(locked()&&on)return;if(guess)endGuess();if(on===exploded)return;exploded=on;boomPlay=on;PK.parts.forEach(p=>DK.reset(p));$('#bExplode').classList.toggle('on',on);$('#bExplode span').textContent=on?'装好':'拆开';
 if(on){liftT=1;pendingBoom=true;play(B.wh,0.3,0.9);F.go('boom',1.2);if(!find)say(S.mode==='play'?T.boomPlay:T.boomLearn)}else{pendingBoom=false;PK.explode(false);play(B.wh,0.35,0.8)}viewUI()}
 $('#bExplode').onclick=()=>explode(!exploded);
+// drag-to-assemble (see the bicycle): 进阶 builds in order
+const DEPS={holes:['hull'],sail:['hull'],planes:['hull'],rudder:['hull'],prop:['hull'],tube:['syringe']};
+const needLine=n=>`先装${n}！`;
+const DK=dragParts(cv,cam,ctl,{scene:ST.scene,parts:()=>PK.parts,can:()=>exploded&&!pendingBoom&&!find&&!pour,radius:p=>p.objs[0].off.length()*(S.mode==='deep'?0.2:0.45),
+need:p=>S.mode==='deep'?(DEPS[p.id]||[]).find(d=>!PK.BY[d].home)||null:null,onGrab:()=>{select(null);play(B.clack,0.15,1.4)},
+onSnap:p=>install(p),onMiss:()=>play(B.bonk,0.18,1.3),onNeed:(p,m)=>{play(B.bonk,0.25);PK.flash(PK.BY[m],1200);say(needLine(INFO[m][0]))}});
 function install(p){if(p.home)return;p.home=true;p.delay=0;clack();discover(p);say(INFO[p.id][0]);
 if(PK.parts.every(q=>q.home)){const al=null;boomPlay=false;exploded=false;$('#bExplode').classList.remove('on');$('#bExplode span').textContent='拆开';setTimeout(()=>{celebrate();say(T.built,al)},500)}}
 const allHome=()=>PK.parts.every(p=>p.home&&p.e<0.02);
@@ -312,7 +320,7 @@ $('#fX').onclick=endFind;$('#fSay').onclick=()=>find&&say(fPrompt(INFO[find.list
 
 /* ---------- tapping the bench ---------- */
 function tapPart(pp,e){if(find){guessPart(pp,e?.clientX,e?.clientY);return}
-if(exploded&&S.mode==='play'&&!pp.home){install(pp);return}
+if(exploded&&S.mode==='play'&&!pp.home){PK.flash(pp,900);say(T.dragHint);return}
 if(pp.id==='prop'){propW=40;play(B.clack,0.15,1.6)}
 if(pp.id==='salt'&&S.mode==='play'&&!S.sea&&!locked()&&!exploded){startPour()}
 if(pp!==sel)select(pp);else speakSel()}
@@ -348,7 +356,7 @@ vy+=(net*9.81e-3+Fd)/m*h;y+=vy*h;
 if(y<YMIN){if(vy<-0.035&&time-ev.bottomAt>0.6){play(B.thud,clamp(-vy*5,0.12,0.5),1);ev.bottomAt=time}y=YMIN;vy=Math.max(0,vy)}}}
 function liftStep(dt){liftK=clamp(liftK+(liftT?1:-1)*dt/1.1,0,1);// out of the water the tank drains through the holes
 if(liftK>0.35&&wb>0){const d=Math.min(wb,55*dt);wb-=d;if(Math.random()<d*0.8)drip()}
-if(liftT&&liftK>=1&&pendingBoom){pendingBoom=false;PK.explode(true)}
+if(liftT&&liftK>=1&&pendingBoom){pendingBoom=false;PK.explode(true);PK.parts.forEach(p=>{if(!p.objs.some(x=>x.off.lengthSq()>0))p.home=true})}
 if(liftT&&!exploded&&allHome()){liftT=0;F.go('full',1.2);viewUI()}
 if(!liftT&&liftK<=0){lastVis=null;ring(SX,0,0.16,0.6);play(B.splash,0.3,0.9)}}
 
@@ -440,7 +448,7 @@ const clock=new THREE.Clock();let first=true;
 function frame(){const dt=Math.min(clock.getDelta(),0.05);time+=dt;
 if(liftK>0.001||liftT)liftStep(dt);else physics(dt);
 cargoStep(dt);pourStep(dt);fx(dt);guessStep(dt);events(dt);
-PK.update(dt,time);draw(dt);F.update(dt);
+PK.update(dt,time);DK.update(dt);draw(dt);F.update(dt);
 // the close-up view follows the submarine up and down
 const vy2=visY();if(F.view==='near'&&lastVis!=null&&!dragging){cam.position.y+=vy2-lastVis;ctl.target.y+=vy2-lastVis}lastVis=vy2;
 ctl.update();if(sel&&cardT>0){cardT-=dt;if(cardT<=0)select(null)}
@@ -448,12 +456,12 @@ R.render(scene,cam);drawFx(dt);PK.labels(cam,!find&&S.mode!=='play');
 if(first){first=false;$('#load').classList.add('done');clearTimeout(window.__lt)}
 requestAnimationFrame(frame)}
 
-function allLines(){const L=[...Object.values(T),...Object.values(VOICES)];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n))}TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
-window.__sub={lines:allLines,hash:hsh,pt:id=>PK.screen(id,cam),view:n=>{F.go(n,0.01)},
+function allLines(){const L=[...Object.values(T),...Object.values(VOICES)];for(const k in INFO){const[n,a,b]=INFO[k];L.push(n,a,b,fPrompt(n),fRight(n),needLine(n))}TASKS.forEach(t=>L.push(taskLine(t[1])));return[...new Set(L)]}
+window.__sub={lines:allLines,pick:(x,y)=>DK.pick(x,y),dist:id=>{const q=PK.parts.find(q=>q.id===id);return[DK.dist(q),q.objs[0].off.length(),q.e]},grip:(id,h)=>DK.grip(PK.parts.find(q=>q.id===id),h),home:()=>PK.parts.filter(q=>q.home).map(q=>q.id),hash:hsh,pt:id=>PK.screen(id,cam),view:n=>{F.go(n,0.01)},
 set:o=>{if(o.pT!=null)pT=o.pT;if(o.p!=null){p=pT=o.p}if(o.cargo)o.cargo.forEach((c,k)=>setCargo(k,!!c));if(o.sea!=null){if(o.sea&&!S.sea)startPour();if(!o.sea){S.sea=false;loadsUI()}}if(o.push)pushPast(o.push)},
 labels:()=>PK.parts.map(q=>[q.id,q.e.toFixed(2),q.lb.className]),
 state:()=>({y:+y.toFixed(4),vy:+vy.toFixed(4),wb:+wb.toFixed(1),p:+p.toFixed(3),B:+Bg.toFixed(1),W:+Wg.toFixed(1),net:+net.toFixed(1),n:nCargo(),sea:S.sea,seaK:+seaK.toFixed(2),bottom:onBottom(),surfaced:surfaced(),lift:+liftK.toFixed(2),exploded,home:PK.parts.filter(q=>q.home).length,guess:guess&&guess.st,find:!!find,found:found.size,cur:profile.cur,pl:KIT.P,view:F.view,bubbles:bubs.length,pour:!!pour})};
-function start(d){if(d&&typeof d==='object'&&['play','learn','deep'].includes(d.mode))S.mode=d.mode;
+function start(d){if(d&&typeof d==='object'&&['play','deep'].includes(d.mode))S.mode=d.mode;
 setMode(S.mode,false);loadsUI();voiceUI();KIT.plUI();resize();requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
