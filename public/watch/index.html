@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>修一块旧表</title>
+<style>
+/* 修一块旧表 · a hand-feel prototype: open an old mechanical watch, clean it, close it, hear it tick again.
+   LOOK  a watchmaker's bench at night: dark green mat, warm lamp, polished steel. Almost no UI. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14120e;overflow:hidden;color:#f4efe6;
+  font:500 16px/1.45 "PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+.glass{background:rgba(24,22,18,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.09)}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.rb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#f4efe6;text-decoration:none}
+.rb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font-weight:700;font-size:15px;letter-spacing:.08em;color:rgba(244,239,230,.55)}
+#hint{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translate(-50%,0);max-width:calc(100% - 28px);
+  display:flex;flex-direction:column;align-items:center;gap:12px;transition:opacity .35s,transform .35s;pointer-events:none}
+#hint.off{opacity:0;transform:translate(-50%,10px)}
+#ht{padding:11px 20px;border-radius:999px;font-size:17px;font-weight:600;text-align:center}
+#hb{display:flex;gap:10px;pointer-events:auto}
+#hb:empty{display:none}
+.bt{height:54px;padding:0 26px;border-radius:999px;font-size:18px;font-weight:700;white-space:nowrap}
+.bt.pri{background:#f1e6cf;color:#1d1a14}
+.bt.sec{background:rgba(255,255,255,.12);color:#f4efe6;border:1px solid rgba(255,255,255,.14)}
+.bt:active{transform:scale(.97)}
+#ring{position:fixed;left:0;top:0;width:104px;height:104px;margin:-52px 0 0 -52px;pointer-events:none;opacity:0;transition:opacity .4s}
+#ring.on{opacity:1}
+#ring svg{width:100%;height:100%;animation:spin 2.4s linear infinite;overflow:visible}
+#ring.cw svg{animation-direction:reverse}
+#ring.cw path{transform:scaleX(-1)}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(-360deg)}}
+#end{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 58px));transform:translate(-50%,0);text-align:center;
+  padding:18px 26px;border-radius:24px;transition:opacity .6s;opacity:0;pointer-events:none;min-width:260px}
+#end.on{opacity:1}
+#end b{display:block;white-space:nowrap;font-size:24px;font-weight:800;letter-spacing:.02em}
+#end span{display:block;margin-top:4px;color:rgba(244,239,230,.7);font-size:15px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#14120e;color:rgba(244,239,230,.6);font-size:15px;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <a class="rb glass" href="../" aria-label="回首页"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="ttl">修一块旧表</div>
+  <button class="rb glass" id="snd" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sw" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+</div>
+<div id="ring"><svg viewBox="-52 -52 104 104"><circle r="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="5 7"/>
+  <path d="M-8 -50 L-18 -44 L-8 -38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="end" class="glass"><b>滴答，它又走起来了</b><span id="es"></span></div>
+<div id="hint" class="off"><div id="ht" class="glass"></div><div id="hb"></div></div>
+<div id="load">正在摆好工作台…</div>
+
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eout=t=>1-Math.pow(1-t,3);
+const TAU=Math.PI*2, V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ================= sound: everything is synthesised (small metal parts, rubber, brush, escapement) ================= */
+const S={on:true};
+let AC,bus,rev,NB;
+function audio(){
+  if(AC){if(AC.state!=='running')AC.resume();return AC}
+  AC=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(AC.destination);
+  bus=AC.createGain();bus.gain.value=S.on?1:0;bus.connect(comp);
+  rev=AC.createConvolver();const L=AC.sampleRate*0.7|0,ir=AC.createBuffer(2,L,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)*(i<AC.sampleRate*0.004?0.2:1)}
+  rev.buffer=ir;const rg=AC.createGain();rg.gain.value=0.22;rev.connect(rg).connect(bus);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const nd=NB.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  return AC}
+function voice(vol=1,wet=.3,lp=0){const g=AC.createGain();g.gain.value=vol;let head=g;
+  if(lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.5;g.connect(f);head=f}else head=g;
+  head.connect(bus);if(wet){const w=AC.createGain();w.gain.value=wet;head.connect(w).connect(rev)}return g}
+// a struck metal part: a few inharmonic partials with their own decays
+function ring(parts,vol=1,t=0,o={}){if(!AC)return;const t0=AC.currentTime+t,out=voice(vol,o.wet??.35,o.lp);
+  for(const[f,d,a]of parts){const os=AC.createOscillator(),g=AC.createGain();os.frequency.value=f*(o.det?rnd(1-o.det,1+o.det):1);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+0.0015);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    os.connect(g).connect(out);os.start(t0);os.stop(t0+d+0.05)}}
+function noise(dur,type,freq,q,vol=1,t=0,o={}){if(!AC)return;const t0=AC.currentTime+t,src=AC.createBufferSource();src.buffer=NB;
+  const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t0+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+(o.att||0.0008));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f).connect(g).connect(voice(1,o.wet??.25,o.lp));src.start(t0,Math.random()*1.5);src.stop(t0+dur+0.05)}
+function thump(f0,f1,dur,vol,t=0){if(!AC)return;const t0=AC.currentTime+t,os=AC.createOscillator(),g=AC.createGain();
+  os.frequency.setValueAtTime(f0,t0);os.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  os.connect(g).connect(voice(1,.15));os.start(t0);os.stop(t0+dur+.05)}
+const snd={
+  // one tooth of the thread passing: a tiny dry metallic click; looser = softer
+  thread(k){const p=rnd(.97,1.03);noise(.006,'bandpass',5200*p,2.2,.55-.25*k,0,{wet:.12});ring([[6900*p,.022,.10],[10400*p,.014,.05]],1,0,{wet:.1})},
+  // the stuck screw slipping, a few grains at a time
+  grain(){noise(.004,'bandpass',rnd(1800,3200),3,rnd(.15,.32),0,{wet:.08})},
+  // the first turn breaking free
+  crack(){noise(.012,'bandpass',2400,1.6,1.1,0,{wet:.2});thump(210,90,.06,.5);ring([[3900,.06,.2],[7300,.04,.1]],1,.002)},
+  wrong(){noise(.005,'bandpass',1500,2,.35,0,{wet:.1})},
+  // screw seated: two hard transients
+  snug(){noise(.006,'highpass',2600,.7,.9,0,{wet:.12});ring([[4300,.05,.22],[8100,.03,.12]],1);noise(.005,'bandpass',3600,2,.6,.012,{wet:.1});thump(260,120,.05,.35,.004)},
+  // a small steel screw falling into a steel dish and bouncing
+  dish(n=5){let t=0,a=1,gap=.13;for(let i=0;i<n;i++){ring([[1730,.55*a+.1,.18*a],[4120,.4*a+.08,.11*a],[6870,.25,.07*a],[9300,.16,.05*a],[7400*rnd(.98,1.02),.07,.16*a],[11600,.05,.08*a]],1,t,{det:.004,wet:.45});
+    noise(.003,'highpass',5000,.7,.5*a,t,{wet:.2});t+=gap;gap*=.62;a*=.55}},
+  pickup(){ring([[5200,.05,.08],[8800,.03,.04]],1);noise(.004,'bandpass',6000,2,.25)},
+  // the case back letting go of its gasket
+  pop(){thump(170,55,.16,.9);noise(.03,'bandpass',1200,1,1.1,0,{wet:.3});ring([[1180,.45,.16],[2860,.3,.1],[4730,.2,.07],[7010,.12,.05]],1,.004,{wet:.4})},
+  knifeIn(){noise(.02,'bandpass',3400,3,.4,0,{f2:5200});ring([[5600,.04,.06]],1,.015)},
+  // heavy-ish metal disc set down on the rubber mat
+  matDrop(){thump(140,60,.1,.7);noise(.05,'lowpass',900,.7,.6,0,{wet:.1});ring([[1180,.25,.06],[2860,.18,.04]],1,.002,{wet:.3})},
+  plastic(){noise(.008,'bandpass',2600,1.2,.8,0,{wet:.15});thump(520,300,.03,.3);noise(.006,'bandpass',1900,1.5,.5,.018,{wet:.1})},
+  // the movement dropping into its seat / the back snapping home
+  click(big=0){noise(.005,'highpass',2200,.7,.8+big*.3,0,{wet:.15});thump(300-big*120,110,.05+big*.04,.35+big*.4);ring([[2600,.05,.12],[5300,.03,.08]],1,.001);
+    noise(.004,'bandpass',3200,2,.5+big*.3,.009,{wet:.1})},
+  whoosh(){noise(.45,'bandpass',380,1.2,.22,0,{f2:1500,att:.15,wet:.2})},
+  air(){noise(.5,'bandpass',900,.6,.35,0,{f2:3000,att:.03,wet:.2})},
+  // escapement: tick and tock are slightly different; muffled behind a closed case back
+  tick(alt,muf){const lp=muf?2400:0,v=muf?.75:1;noise(.0025,'bandpass',alt?4100:3600,4,.7*v,0,{wet:.2,lp});
+    ring([[alt?5400:5000,.014,.16*v],[alt?2500:2300,.02,.08*v],[8200,.008,.06*v]],1,0,{wet:.2,lp})}
+};
+// continuous sounds: the brush on the plate and the gasket squeezing
+function loop(type,freq,q){if(!AC)return null;const src=AC.createBufferSource();src.buffer=NB;src.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const g=AC.createGain();g.gain.value=0;src.connect(f).connect(g).connect(voice(1,.2));src.start();return{f,g,stop(){g.gain.setTargetAtTime(0,AC.currentTime,.03);setTimeout(()=>src.stop(),300)}}}
+$('#snd').onclick=()=>{S.on=!S.on;$('#sw').style.opacity=S.on?1:0;audio();bus.gain.value=S.on?1:0};
+
+/* ================= renderer, bench, light ================= */
+const cv=$('#c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.0;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x14120e);scene.fog=new THREE.Fog(0x14120e,320,700);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.85;
+const cam=new THREE.PerspectiveCamera(28,1,1,3000);
+const key=new THREE.DirectionalLight(0xfff0d8,2.6);key.position.set(-70,170,80);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-85,right:85,top:85,bottom:-85,near:60,far:400});key.shadow.bias=-0.0003;key.shadow.normalBias=0.04;
+scene.add(key,key.target,new THREE.HemisphereLight(0xe4e8ff,0x2a2418,0.45));
+const rim=new THREE.DirectionalLight(0xcfe0ff,0.7);rim.position.set(90,70,-110);scene.add(rim);
+
+function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:!!o.read});draw(g,w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=o.data?THREE.NoColorSpace:THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();
+  if(o.rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(o.rep,o.rep)}t.canvas=c;t.g=g;return t}
+
+// the bench mat: dark green rubber, faint grain
+const matT=tex(512,512,(g,w,h)=>{g.fillStyle='#22352e';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;
+  for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*14;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)},{rep:10});
+const mat=new THREE.Mesh(new THREE.PlaneGeometry(900,900).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:matT,roughness:.94,metalness:0}));
+mat.receiveShadow=true;scene.add(mat);
+
+/* ================= materials ================= */
+const M={
+  steel:new THREE.MeshPhysicalMaterial({color:0xd6d8db,metalness:1,roughness:.16}),
+  brushed:new THREE.MeshPhysicalMaterial({color:0xcfd1d4,metalness:1,roughness:.32}),
+  dark:new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.6}),
+  brass:new THREE.MeshPhysicalMaterial({color:0xd8b06a,metalness:1,roughness:.3}),
+  gold:new THREE.MeshPhysicalMaterial({color:0xe6bf72,metalness:1,roughness:.2}),
+  blued:new THREE.MeshPhysicalMaterial({color:0x2a4ea6,metalness:.85,roughness:.22,clearcoat:.6}),
+  ruby:new THREE.MeshPhysicalMaterial({color:0xa30f2b,metalness:0,roughness:.06,clearcoat:1,emissive:0x2a0007}),
+  rubber:new THREE.MeshStandardMaterial({color:0x121212,roughness:.75}),
+  ivory:new THREE.MeshStandardMaterial({color:0xe9e3d3,roughness:.5}),
+  wood:new THREE.MeshStandardMaterial({color:0x7a4b2a,roughness:.55}),
+  glass:new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0,transparent:true,opacity:.14,clearcoat:1,depthWrite:false}),
+  ring:new THREE.MeshPhysicalMaterial({color:0x9b8a68,metalness:.6,roughness:.45}),
+};
+for(const k of['brushed','ring','ivory','gold'])M[k].side=THREE.DoubleSide;
+const mk=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
+const P2=(x,z)=>new THREE.Vector2(x,-z);                     // shapes are drawn in (x,z) top view
+const arc=(cx,cz,r,a0,a1,n=24)=>{const p=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);p.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}return p};
+const shapeOf=pts=>new THREE.Shape(pts.map(([x,z])=>P2(x,z)));
+function slab(shape,depth,mat,y,bevel=.1){const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,curveSegments:32});
+  g.rotateX(-Math.PI/2);const o=mk(g,mat);o.position.y=y+bevel;return o}
+function gearShape(r,n,{td=.35,hub=.8,spokes=4,club=false}={}){const s=new THREE.Shape(),ri=r-td;
+  for(let i=0;i<n;i++){const a=i/n*TAU,st=TAU/n,pts=club?[[ri,0],[r,.42],[r*.985,.55],[ri,.62]]:[[ri,0],[r,.3],[r,.55],[ri,.85]];
+    pts.forEach(([rr,f],j)=>{const x=Math.cos(a+f*st)*rr,y=Math.sin(a+f*st)*rr;i===0&&j===0?s.moveTo(x,y):s.lineTo(x,y)})}
+  if(spokes){const ro=ri*.8,w=.32;for(let k=0;k<spokes;k++){const a0=k/spokes*TAU+w/ro*2,a1=(k+1)/spokes*TAU-w/ro*2,h=new THREE.Path();
+    h.absarc(0,0,ro,a0,a1,false);h.absarc(0,0,hub+.25,a1-.1,a0+.1,true);s.holes.push(h)}}
+  return s}
+function gear(r,n,mat,o){return slab(gearShape(r,n,o),o?.h??.22,mat,0,.03)}
+
+/* ---------- textures that make it read as a real watch ---------- */
+const BR=26.4,BS=1024;           // bridges/plate texture covers x,z in [-13.2,13.2]
+const pxOf=(x,z,S=BS)=>[(x+BR/2)/BR*S,(z+BR/2)/BR*S];
+// Côtes de Genève on the bridges, with engraved, gold-filled text
+const bridgeT=tex(BS,BS,(g,w,h)=>{g.fillStyle='#d9dbdd';g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.rotate(-0.5);
+  for(let x=-w;x<w;x+=46){const gr=g.createLinearGradient(x,0,x+46,0);gr.addColorStop(0,'#c7c9cc');gr.addColorStop(.5,'#eef0f2');gr.addColorStop(1,'#c4c6c9');g.fillStyle=gr;g.fillRect(x,-h,46,2*h)}
+  g.restore();
+  const txt=(s,x,z,a,sz)=>{const[px,py]=pxOf(x,z);g.save();g.translate(px,py);g.rotate(a);g.font=`700 ${sz}px Helvetica,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='rgba(60,45,20,.9)';g.fillText(s,1.5,1.5);g.fillStyle='#d9ad55';g.fillText(s,0,0);g.restore()};
+  txt('SEVENTEEN  17  JEWELS',7.2,-1.9,-.05,26);txt('UNADJUSTED',8.4,6.6,-.95,22);txt('3 POSITIONS',-8.6,-.2,0,0);
+  txt('F',-3.6,9.4,0,30);txt('S',-9.4,9.4,0,30)});
+bridgeT.repeat.set(1/BR,1/BR);bridgeT.offset.set(.5,.5);
+// perlage on the main plate
+const plateT=tex(BS,BS,(g,w,h)=>{g.fillStyle='#c9cbce';g.fillRect(0,0,w,h);for(let y=0,row=0;y<h+40;y+=30,row++)for(let x=(row%2)*20;x<w+40;x+=40){
+  const gr=g.createRadialGradient(x-6,y-6,2,x,y,30);gr.addColorStop(0,'#eceef0');gr.addColorStop(.55,'#d2d4d7');gr.addColorStop(1,'#b8babd');g.fillStyle=gr;g.beginPath();g.arc(x,y,30,0,TAU);g.fill()}});
+// case back: concentric brushing + engraving
+const lidT=tex(1024,1024,(g,w)=>{const c=w/2;g.fillStyle='#cfd1d4';g.fillRect(0,0,w,w);g.lineWidth=1.2;
+  for(let r=1;r<c*1.45;r+=1.1){const l=188+Math.random()*44|0;g.strokeStyle=`rgba(${l},${l+1},${l+4},.6)`;g.beginPath();g.arc(c,c,r,0,TAU);g.stroke()}
+  const ringTxt=(s,r,sz)=>{g.font=`600 ${sz}px Helvetica,Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';let a=-Math.PI/2-g.measureText(s).width/r/2;
+    for(const ch of s){const cw=g.measureText(ch).width;a+=cw/r/2;g.save();g.translate(c+Math.cos(a)*r,c+Math.sin(a)*r);g.rotate(a+Math.PI/2);
+      g.fillStyle='rgba(255,255,255,.55)';g.fillText(ch,1,1);g.fillStyle='rgba(58,60,64,.92)';g.fillText(ch,0,0);g.restore();a+=cw/r/2}};
+  ringTxt('STAINLESS STEEL  ·  WATER RESISTANT  ·  17 JEWELS  ·  SHOCK PROTECTED  ·  ANTIMAGNETIC  ·',398,30);
+  g.strokeStyle='rgba(60,62,66,.55)';g.lineWidth=2;g.beginPath();g.arc(c,c,360,0,TAU);g.stroke();g.beginPath();g.arc(c,c,436,0,TAU);g.stroke();
+  g.font='600 34px Helvetica,Arial,sans-serif';g.textAlign='center';g.fillStyle='rgba(58,60,64,.85)';g.fillText('No. 4 0 2 1 3',c,c+40);g.font='600 22px Helvetica,Arial,sans-serif';g.fillText('REF. 1962',c,c+86);
+  // a little wear: fine random scratches
+  for(let i=0;i<220;i++){const x=rnd(80,w-80),y=rnd(80,w-80),a=rnd(0,TAU),l=rnd(8,70);g.strokeStyle=`rgba(255,255,255,${rnd(.08,.3)})`;g.lineWidth=rnd(.5,1.4);
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
+// an aged cream dial
+const dialT=tex(1024,1024,(g,w)=>{const c=w/2,gr=g.createRadialGradient(c*.85,c*.8,40,c,c,c);gr.addColorStop(0,'#f1e8d2');gr.addColorStop(1,'#d9caa6');g.fillStyle=gr;g.fillRect(0,0,w,w);
+  for(let i=0;i<70;i++){const x=rnd(0,w),y=rnd(0,w),r=rnd(10,110),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(150,110,55,${rnd(.04,.14)})`);q.addColorStop(1,'rgba(150,110,55,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<60;i++){g.fillStyle=`rgba(120,85,40,${rnd(.15,.4)})`;g.beginPath();g.arc(rnd(60,w-60),rnd(60,w-60),rnd(.8,3),0,TAU);g.fill()}
+  g.strokeStyle='#3a3127';g.lineWidth=2.2;for(const r of[462,496]){g.beginPath();g.arc(c,c,r,0,TAU);g.stroke()}
+  for(let i=0;i<60;i++){const a=i/60*TAU;g.lineWidth=i%5?2.4:5;g.beginPath();g.moveTo(c+Math.sin(a)*466,c-Math.cos(a)*466);g.lineTo(c+Math.sin(a)*492,c-Math.cos(a)*492);g.stroke()}
+  for(let i=0;i<12;i++){const a=i/12*TAU;g.save();g.translate(c,c);g.rotate(a);
+    const bar=x=>{g.fillStyle='rgba(60,40,10,.35)';g.fillRect(x-11,-436,26,118);const b=g.createLinearGradient(x-13,0,x+13,0);b.addColorStop(0,'#9c7530');b.addColorStop(.45,'#f6dc9a');b.addColorStop(1,'#a57b33');g.fillStyle=b;g.fillRect(x-13,-440,26,118)};
+    i===0?(bar(-18),bar(18)):bar(0);g.restore()}
+  g.fillStyle='#463a2d';g.textAlign='center';g.font='600 30px Georgia,serif';g.fillText('ANTIMAGNETIC',c,c-200);g.font='600 26px Helvetica,Arial,sans-serif';g.fillText('17  JEWELS',c,c+230)});
+const knurlT=tex(256,16,(g,w,h)=>{for(let x=0;x<w;x+=8){const gr=g.createLinearGradient(x,0,x+8,0);gr.addColorStop(0,'#000');gr.addColorStop(.5,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(x,0,8,h)}},{data:true});
+
+/* ================= the watch (built back-up: case back on top, dial facing the mat) ================= */
+const W=new THREE.Group();scene.add(W);
+// case: one lathe profile, crystal side down
+const caseProf=[[16.2,2.0],[16.2,9.6],[19.0,9.6],[19.6,9.1],[20.1,7.6],[20.1,3.4],[19.6,2.0],[19.0,.7],[17.4,0],[16.4,0],[16.2,.4],[16.2,2.0]].map(([r,y])=>new THREE.Vector2(r,y));
+const caseM=mk(new THREE.LatheGeometry(caseProf,128),M.steel);W.add(caseM);caseM.material=M.steel.clone();caseM.material.side=THREE.DoubleSide;
+W.add(mk(new THREE.CylinderGeometry(16.25,16.25,.9,96),M.glass,0,.75,0));
+W.add(mk(new THREE.CylinderGeometry(16.2,16.2,.6,64,1,true),M.dark,0,1.7,0));
+for(const sx of[-1,1])for(const sz of[-1,1]){W.add(mk(new RoundedBoxGeometry(3.3,5.4,8,4,.9),M.steel,sx*10.5,5.5,sz*21.4));
+  const hole=mk(new THREE.CylinderGeometry(.42,.42,.12,16).rotateZ(Math.PI/2),M.dark,sx*12.17,5.5,sz*23.6);W.add(hole)}
+{const kn=M.steel.clone();kn.bumpMap=knurlT;kn.bumpScale=2.5;knurlT.wrapS=THREE.RepeatWrapping;knurlT.repeat.set(5,1);
+  W.add(mk(new THREE.CylinderGeometry(.9,.9,2.2,24).rotateZ(Math.PI/2),M.steel,21.1,5.5,0));
+  W.add(mk(new THREE.CylinderGeometry(2.9,2.9,3.4,64).rotateZ(Math.PI/2),[kn,M.steel,M.steel],23.6,5.5,0))}
+// the brass spacer ring holding the movement
+W.add(mk(new THREE.LatheGeometry([[13.1,2.3],[16.2,2.3],[16.2,5.9],[13.1,5.9],[13.1,2.3]].map(([r,y])=>new THREE.Vector2(r,y)),96),M.ring));
+// screw holes in the case top (seen when the back is off)
+const holeAt=i=>{const a=Math.PI/4+i*Math.PI/2;return[Math.cos(a)*17.3,Math.sin(a)*17.3]};
+for(let i=0;i<4;i++){const[x,z]=holeAt(i);W.add(mk(new THREE.CylinderGeometry(.55,.55,.05,16),M.dark,x,9.62,z))}
+
+/* ---------- the movement: plate, bridges, wheels, balance, jewels, blued screws, dial and hands ---------- */
+const MV=new THREE.Group();W.add(MV);
+{const side=new THREE.MeshPhysicalMaterial({color:0xc8cacd,metalness:1,roughness:.35}),top=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.38,map:plateT});
+  MV.add(mk(new THREE.CylinderGeometry(13,13,3.3,96),[side,top,side],0,3.95,0))}
+const bridgeM=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:1,roughness:.24,map:bridgeT});
+const barrelBridge=shapeOf([...arc(0,0,12.7,TAU*190/360,TAU*352/360,40),[9.2,-1.2],[4.8,-.7],[.2,-.5],[-4.8,-.9],[-9,-1.7]]);
+MV.add(slab(barrelBridge,.85,bridgeM,5.6));
+const trainBridge=shapeOf([[2,.7],[12.55,.7],...arc(0,0,12.6,.07,TAU*55/360,16).slice(1),[1.8,9.7],[.9,5.2]]);
+MV.add(slab(trainBridge,.85,bridgeM,5.6));
+const cock=shapeOf([[-12.45,-1.2],[-9.6,-.7],[-5.5,4.7],...arc(-6.5,6.2,1.75,-.95,2.75,20).slice(1),[-8.6,5.7],[-12.0,3.4]]);
+MV.add(slab(cock,1.75,bridgeM,5.75));
+// wheels
+const steelSnail=new THREE.MeshPhysicalMaterial({color:0xdfe1e4,metalness:1,roughness:.12});
+const ratchet=gear(4.8,48,steelSnail,{td:.32,hub:1.2,spokes:0,h:.4});ratchet.position.set(-2,6.75,-5.5);MV.add(ratchet);
+const crownW=gear(2.2,26,steelSnail,{td:.25,spokes:0,h:.35});crownW.position.set(5.8,6.75,-6);MV.add(crownW);
+const third=gear(2.7,60,M.gold,{td:.16,hub:.5,spokes:4});third.position.set(2.6,5.62,3.2);MV.add(third);
+const escape=gear(1.75,15,steelSnail,{td:.42,hub:.35,spokes:5,club:true,h:.18});escape.position.set(-1.2,5.62,8.6);MV.add(escape);
+// pallet fork
+const fork=new THREE.Group();fork.position.set(-3.1,5.7,8.0);MV.add(fork);
+fork.add(slab(shapeOf([[0,-.18],[2.2,-.1],[2.3,.1],[0,.18],[-2.0,.25],[-2.0,-.25]]),.12,steelSnail,0,0));
+for(const[x,z]of[[1.5,.55],[1.5,-.55]])fork.add(mk(new THREE.BoxGeometry(.25,.3,.6),M.ruby,x,.15,z));
+// balance wheel with timing screws and a breathing hairspring
+const BAL=new THREE.Group();BAL.position.set(-6.5,5.95,6.2);MV.add(BAL);
+BAL.add(mk(new THREE.LatheGeometry([[3.55,0],[4.05,0],[4.05,.42],[3.55,.42],[3.55,0]].map(([r,y])=>new THREE.Vector2(r,y)),72),M.gold));
+BAL.add(mk(new THREE.BoxGeometry(7.2,.28,.42),M.gold,0,.2,0));
+for(let i=0;i<16;i++){const a=i/16*TAU,s=mk(new THREE.CylinderGeometry(.16,.16,.5,10).rotateZ(Math.PI/2),M.gold,Math.cos(a)*4.25,.21,Math.sin(a)*4.25);s.rotation.y=-a;BAL.add(s)}
+BAL.add(mk(new THREE.CylinderGeometry(.3,.3,1.4,12),M.steel,0,.2,0));
+const SPR=new THREE.Group();SPR.position.set(-6.5,6.55,6.2);MV.add(SPR);
+{const pts=[];for(let i=0;i<=900;i++){const t=i/900,a=t*TAU*13,r=.55+t*2.4;pts.push(V(Math.cos(a)*r,0,Math.sin(a)*r))}
+  SPR.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x5a6072})))}
+// regulator index on the cock
+{const reg=mk(new THREE.BoxGeometry(4.6,.12,.32),steelSnail,-4.4,7.62,8.1);reg.rotation.y=-.72;MV.add(reg)}
+// jewels in gold chatons
+const jewel=(x,y,z,big)=>{MV.add(mk(new THREE.CylinderGeometry(big?.95:.78,big?.95:.78,.16,32),M.gold,x,y,z));MV.add(mk(new THREE.CylinderGeometry(.42,.42,.2,24),M.ruby,x,y+.03,z))};
+jewel(2.6,6.62,3.2);jewel(6.4,6.62,5.6);jewel(7.7,6.62,2.0);jewel(-6.5,7.72,6.2,1);jewel(-1.2,5.86,8.6);
+// blued screws with slots
+const bscrew=(x,y,z,r=.62,m=M.blued)=>{const g=new THREE.Group();g.position.set(x,y,z);g.add(mk(new THREE.CylinderGeometry(r,r*1.04,.3,24),m,0,.15,0));
+  g.add(mk(new THREE.BoxGeometry(r*2.05,.08,.18),M.dark,0,.28,0));g.rotation.y=rnd(0,TAU);MV.add(g)};
+bscrew(-9.4,6.62,-5.4);bscrew(9.6,6.62,-3.5);bscrew(.6,6.62,-10.6);bscrew(10.4,6.62,3.2);bscrew(4.3,6.62,9.2);bscrew(-10.6,7.68,1.2);
+bscrew(-2,7.17,-5.5,1.3,steelSnail);bscrew(5.8,7.12,-6,.8,steelSnail);
+// dial and hands, facing the crystal
+{const d=mk(new THREE.CircleGeometry(15.8,96).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({map:dialT,roughness:.55}),0,2.0,0);MV.add(d);
+  MV.add(mk(new THREE.CylinderGeometry(15.8,15.8,.3,96),M.brass,0,2.16,0))}
+const handShape=(len,w,tail)=>shapeOf([[0,-tail],[w,0],[0,len],[-w,0]]);
+const hand=(shape,y,m)=>{const g=new THREE.Group();g.position.y=y;const geo=new THREE.ExtrudeGeometry(shape,{depth:.1,bevelEnabled:false});geo.rotateX(-Math.PI/2);const o=mk(geo,m);g.add(o);MV.add(g);return g};
+const handM=new THREE.MeshPhysicalMaterial({color:0xe9d39a,metalness:1,roughness:.18});
+const HH=hand(handShape(8,.75,1.4),1.86,handM),HM=hand(handShape(12.2,.62,1.6),1.72,handM);
+const HS=new THREE.Group();HS.position.y=1.58;MV.add(HS);HS.add(mk(new THREE.BoxGeometry(.16,.06,15.5),new THREE.MeshPhysicalMaterial({color:0x9a2a1e,metalness:.4,roughness:.35}),0,0,4.6));
+HS.add(mk(new THREE.CylinderGeometry(.55,.55,.12,20),handM,0,-.04,0));
+const TIME={s:37+8*60+10*3600};
+function setHands(){const s=TIME.s;HS.rotation.y=(s%60)/60*TAU;HM.rotation.y=(s%3600)/3600*TAU;HH.rotation.y=(s%43200)/43200*TAU}
+setHands();
+
+// dust: a film and fluff lying on the movement, erased by the brush
+const DS=512,dustT=tex(DS,DS,(g,w)=>{const c=w/2;g.save();g.beginPath();g.arc(c,c,c-2,0,TAU);g.clip();
+  g.fillStyle='rgba(122,112,94,.46)';g.fillRect(0,0,w,w);
+  for(let i=0;i<70;i++){const x=rnd(0,w),y=rnd(0,w),r=rnd(15,70),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(140,128,108,.45)');q.addColorStop(1,'rgba(140,128,108,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<3200;i++){const l=rnd(70,190)|0;g.fillStyle=`rgba(${l},${l-6|0},${l-18|0},${rnd(.35,.9)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,w),rnd(.4,1.8),0,TAU);g.fill()}
+  for(let i=0;i<34;i++){let x=rnd(40,w-40),y=rnd(40,w-40),a=rnd(0,TAU);g.strokeStyle=`rgba(${rnd(170,215)|0},${rnd(165,205)|0},${rnd(150,190)|0},.8)`;g.lineWidth=rnd(.8,1.8);g.beginPath();g.moveTo(x,y);
+    for(let k=0;k<14;k++){a+=rnd(-.6,.6);x+=Math.cos(a)*rnd(4,9);y+=Math.sin(a)*rnd(4,9);g.lineTo(x,y)}g.stroke()}
+  for(let i=0;i<10;i++){const x=rnd(60,w-60),y=rnd(60,w-60);for(let k=0;k<60;k++){g.fillStyle=`rgba(${rnd(150,200)|0},${rnd(145,190)|0},${rnd(130,170)|0},.5)`;g.beginPath();g.arc(x+rnd(-14,14),y+rnd(-14,14),rnd(1,3.5),0,TAU);g.fill()}}
+  g.restore()},{read:true});
+const DUSTR=13.2,dust=mk(new THREE.CircleGeometry(DUSTR,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:dustT,transparent:true,roughness:1,depthWrite:false}),0,7.85,0);
+dust.castShadow=false;dust.renderOrder=2;MV.add(dust);
+
+// the case back, with its gasket underneath and the opening notch
+const LID=new THREE.Group();W.add(LID);LID.position.y=9.6;
+{const lidM=new THREE.MeshPhysicalMaterial({color:0xe4e6e9,metalness:1,roughness:.3,map:lidT});
+  LID.add(mk(new THREE.LatheGeometry([[0,0],[18.3,0],[18.6,.3],[18.6,.85],[18.2,1.15],[16.0,1.3],[0,1.3]].map(([r,y])=>new THREE.Vector2(r,y)),128),M.brushed));
+  LID.add(mk(new THREE.CircleGeometry(16.0,96).rotateX(-Math.PI/2),lidM,0,1.305,0));
+  LID.add(mk(new THREE.CircleGeometry(18.2,96).rotateX(Math.PI/2),new THREE.MeshPhysicalMaterial({color:0xc4c6c9,metalness:1,roughness:.45}),0,-.005,0));
+  LID.add(mk(new THREE.TorusGeometry(16.55,.42,12,96).rotateX(Math.PI/2),M.rubber,0,-.1,0));
+  LID.add(mk(new THREE.BoxGeometry(2.4,.55,.7),M.dark,0,.55,18.45));
+  for(let i=0;i<4;i++){const[x,z]=holeAt(i);LID.add(mk(new THREE.CylinderGeometry(1.2,1.2,.04,24),M.dark,x,1.12,z))}}
+
+/* ---------- the 4 case-back screws ---------- */
+const TURNS=2.5,T=TURNS*TAU,PITCH=.42,HEADY=10.82;
+function screwMesh(){const g=new THREE.Group(),r=1.1,d=.14,a=Math.acos(d/r);
+  const half=(a0,a1)=>{const s=new THREE.Shape();s.absarc(0,0,r,a0,a1,false);s.closePath();return s};
+  const head=new THREE.ExtrudeGeometry([half(-a,a),half(Math.PI-a,Math.PI+a)],{depth:.36,bevelEnabled:true,bevelThickness:.1,bevelSize:.08,bevelSegments:3,curveSegments:24});
+  head.rotateX(-Math.PI/2);g.add(mk(head,M.steel,0,.3,0));g.add(mk(new THREE.CylinderGeometry(r,r,.3,32),M.steel,0,.15,0));
+  const pts=[];for(let i=0;i<=34;i++)pts.push(new THREE.Vector2(i%2?.42:.52,-i*.1));pts.push(new THREE.Vector2(0,-3.45));
+  g.add(mk(new THREE.LatheGeometry(pts.reverse(),20),M.steel));return g}
+const DISH=V(-35,0,22),HOLDER=V(42,0,17),LIDREST=V(-37,0,-17);
+const screws=[];
+for(let i=0;i<4;i++){const g=screwMesh(),[x,z]=holeAt(i);g.position.set(x,HEADY,z);W.add(g);
+  screws.push({i,g,x,z,ang:rnd(0,TAU),turn:0,strain:0,broke:false,next:TAU/6,wrong:0,state:'in',grain:0,slot:[[-3,-1.5,.6],[3.2,1.4,2.4],[.2,4.2,1.2],[-1.2,-4.6,-.8]][i]})}
+function placeScrew(s){s.g.position.set(s.x,HEADY+s.turn/TAU*PITCH,s.z);s.g.rotation.set(0,s.ang,0)}
+screws.forEach(placeScrew);
+
+/* ---------- the bench: parts dish, movement holder, tools ---------- */
+const at=(o,p)=>{o.position.copy(p);return o};
+scene.add(at(mk(new THREE.LatheGeometry([[0,1.0],[8,1.0],[11.4,2.2],[13.1,4.3],[13.7,4.65],[14.2,4.4],[12.4,1.5],[8.4,.15],[0,.15]].map(([r,y])=>new THREE.Vector2(r,y)),96),
+  M.brushed),DISH));
+scene.add(at(mk(new THREE.LatheGeometry([[0,3.4],[13.6,3.4],[13.6,6.5],[16.2,6.5],[16.8,6.0],[16.8,.5],[16.3,0],[0,0]].map(([r,y])=>new THREE.Vector2(r,y)),96),M.ivory),HOLDER));
+// screwdriver: tip at the origin, pointing down; spun by the inner group, tilted by the outer
+const DRV={o:new THREE.Group(),spin:new THREE.Group(),y:90,ty:90,anchor:V(0,0,0),show:0,s:null};
+{const knm=M.steel.clone();knm.bumpMap=knurlT;knm.bumpScale=3;
+  DRV.spin.add(mk(new THREE.BoxGeometry(1.9,1.3,.2),M.steel,0,.65,0),mk(new THREE.CylinderGeometry(.5,.55,19,16),M.steel,0,10.5,0),
+    mk(new THREE.CylinderGeometry(2.2,.6,3,24),M.steel,0,21,0),mk(new THREE.CylinderGeometry(2.6,2.6,36,40),[knm,M.steel,M.steel],0,40.5,0),
+    mk(new THREE.CylinderGeometry(2.75,2.75,3.2,40),new THREE.MeshPhysicalMaterial({color:0x2f6bd2,metalness:.6,roughness:.3}),0,60,0))}
+DRV.o.add(DRV.spin);DRV.o.rotation.x=-.2;DRV.o.rotation.z=.12;scene.add(DRV.o);DRV.o.visible=false;
+// case knife for the back
+const KNIFE=new THREE.Group();scene.add(KNIFE);KNIFE.visible=false;
+KNIFE.add(mk(new THREE.BoxGeometry(3,.25,9),M.steel,0,0,4.2),mk(new THREE.CylinderGeometry(2.3,2.1,30,32).rotateX(Math.PI/2),M.wood,0,0,23.5),
+  mk(new THREE.CylinderGeometry(2.4,2.4,2.4,32).rotateX(Math.PI/2),M.brass,0,0,9.2));
+// soft brush
+const BRUSH=new THREE.Group();scene.add(BRUSH);BRUSH.visible=false;
+{const inner=new THREE.Group();inner.rotation.z=-.55;inner.rotation.x=.25;BRUSH.add(inner);
+  inner.add(mk(new THREE.CylinderGeometry(2.1,1.3,4.6,24),new THREE.MeshStandardMaterial({color:0x2b231d,roughness:1}),0,2.3,0),
+    mk(new THREE.CylinderGeometry(2.2,2.2,5,24),M.brass,0,6.8,0),mk(new THREE.CylinderGeometry(1.7,1.4,40,24),M.wood,0,29,0))}
+// dust motes knocked off by the brush
+const NP=500,pPos=new Float32Array(NP*3).fill(-999),pVel=new Float32Array(NP*3),pLife=new Float32Array(NP);let pI=0;
+const motes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pPos,3)),new THREE.PointsMaterial({color:0xa79c86,size:.32,transparent:true,opacity:.85,depthWrite:false}));
+motes.frustumCulled=false;scene.add(motes);
+function puff(p,dir,n){for(let k=0;k<n;k++){const i=pI++%NP;pPos[i*3]=p.x+rnd(-.8,.8);pPos[i*3+1]=p.y+rnd(0,.4);pPos[i*3+2]=p.z+rnd(-.8,.8);
+  pVel[i*3]=dir.x*rnd(.4,1.4)+rnd(-6,6);pVel[i*3+1]=rnd(4,14);pVel[i*3+2]=dir.z*rnd(.4,1.4)+rnd(-6,6);pLife[i]=rnd(.6,1.4)}}
+
+/* ================= camera framing ================= */
+const VIEWS={
+  face:{t:[0,11,1],el:62,w:56,h:58},
+  back:{t:[0,7,5],el:56,w:118,h:84,pw:88},
+  screws:{t:[-7,8,6],el:60,w:84,h:62,pw:66},
+  pry:{t:[0,9,6],el:46,w:64,h:58},
+  clean:{t:[0,7,1],el:76,w:34,h:34},
+};
+const CAM={p:V(0,90,140),t:V(0,8,0),p0:V(),t0:V(),p1:V(),t1:V(),k:1,d:1,view:'face'};
+function pose(name){const v=VIEWS[name],a=cam.aspect,tv=Math.tan(cam.fov*Math.PI/360),w=a<.85&&v.pw?v.pw:v.w;
+  const usable=.78,dist=Math.max(v.h/2/(tv*usable),w/2/(tv*a)),el=v.el*Math.PI/180,dir=V(0,Math.sin(el),Math.cos(el));
+  const t=V(...v.t),up=V(0,Math.cos(el),-Math.sin(el));t.addScaledVector(up,-dist*tv*.05);   // nudge up a little: the hint sits at the bottom
+  return{p:t.clone().addScaledVector(dir,dist),t}}
+function view(name,d=1.2){CAM.view=name;const q=pose(name);CAM.p0.copy(CAM.p);CAM.t0.copy(CAM.t);CAM.p1.copy(q.p);CAM.t1.copy(q.t);CAM.k=0;CAM.d=d}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const q=pose(CAM.view);
+  if(CAM.k>=1){CAM.p.copy(q.p);CAM.t.copy(q.t)}else{CAM.p1.copy(q.p);CAM.t1.copy(q.t)}}
+addEventListener('resize',resize);
+
+/* ================= tiny tween system ================= */
+const tweens=[];
+function tween(d,fn,delay=0){return new Promise(res=>tweens.push({d,t:-delay,fn,res}))}
+const wait=s=>tween(s,()=>{});
+function fly(obj,to,{d=.8,arcH=10,rot=null,e=ease}={}){const p0=obj.position.clone(),q0=obj.quaternion.clone(),q1=rot?new THREE.Quaternion().setFromEuler(rot):q0.clone();
+  return tween(d,k=>{const kk=e(k);obj.position.lerpVectors(p0,to,kk);obj.position.y+=Math.sin(Math.PI*kk)*arcH;obj.quaternion.slerpQuaternions(q0,q1,kk)})}
+
+/* ================= UI ================= */
+let phase='intro';
+const hint=(t,btns=[])=>{$('#ht').textContent=t;$('#hint').classList.toggle('off',!t);const hb=$('#hb');hb.innerHTML='';
+  for(const[l,f,c]of btns){const b=document.createElement('button');b.className='bt '+(c||'pri');b.textContent=l;b.onclick=e=>{e.stopPropagation();audio();f()};hb.appendChild(b)}};
+const left=()=>screws.filter(s=>s.state==='in').length, loose=()=>screws.filter(s=>s.state==='loose').length;
+const RING={el:$('#ring'),s:null,cw:false};
+function screwScreen(s){const p=V();s.g.getWorldPosition(p);p.y+=.6;p.project(cam);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}
+
+/* ================= the watch comes back to life ================= */
+const LIFE={on:false,amp:0,t:0,last:0,alt:0,muffle:false};
+function life(dt){if(!LIFE.on)return;LIFE.amp=Math.min(1,LIFE.amp+dt*.8);LIFE.t+=dt;const th=Math.sin(LIFE.t*TAU*2.5)*4.2*LIFE.amp;
+  BAL.rotation.y=th;SPR.rotation.y=th*.35;SPR.scale.setScalar(1+th*.008);
+  const sgn=Math.sign(Math.sin(LIFE.t*TAU*2.5));if(sgn!==LIFE.last&&LIFE.amp>.15){LIFE.last=sgn;LIFE.alt^=1;snd.tick(LIFE.alt,LIFE.muffle);
+    escape.rotation.y-=TAU/30;fork.rotation.y=LIFE.alt?.12:-.12;TIME.s+=.2;setHands()}}
+
+/* ================= interaction ================= */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function rayAt(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,cam);return ray}
+function planeHit(e,y){const r=rayAt(e),pl=new THREE.Plane(V(0,1,0),-y),p=V();return r.ray.intersectPlane(pl,p)}
+function near(e,obj,px){const p=V();obj.getWorldPosition(p);p.project(cam);const x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight;return Math.hypot(e.clientX-x,e.clientY-y)<px}
+let act=null,started=0,brushLoop=null,squeak=null;
+
+cv.addEventListener('pointerdown',e=>{audio();if(act)return;cv.setPointerCapture(e.pointerId);
+  if(phase==='screws'||phase==='tighten'){const want=phase==='screws'?'in':'loose';let best=null,bd=130;
+    for(const s of screws){if(s.state!==want)continue;const q=screwScreen(s),d=Math.hypot(e.clientX-q.x,e.clientY-q.y);if(d<bd){bd=d;best=s}}
+    if(best){act={k:'screw',s:best,pa:null};driverTo(best);RING.s=best}}
+  else if(phase==='pry'){act={k:'pry',y0:e.clientY,p:0};squeak=loop('bandpass',700,9)}
+  else if(phase==='clean'){act={k:'brush',last:null,lt:performance.now()};brushLoop=loop('bandpass',3600,.7);BRUSH.visible=true;moveBrush(e)}
+  else if(phase==='lift'&&near(e,MV,260)){act={k:'move',from:'case'};snd.pickup()}
+  else if(phase==='insert'&&near(e,MV,260)){act={k:'move',from:'holder'};snd.pickup()}
+  else if(phase==='lid'&&near(e,LID,220)){lidOn()}
+  else if(phase==='press'){act={k:'press'};squeak=loop('bandpass',520,10)}
+});
+cv.addEventListener('pointermove',e=>{if(!act)return;
+  if(act.k==='screw'){const s=act.s,q=screwScreen(s),dx=e.clientX-q.x,dy=e.clientY-q.y;if(dx*dx+dy*dy<16*16){act.pa=null;return}
+    const a=Math.atan2(dy,dx);if(act.pa==null){act.pa=a;return}let d=a-act.pa;d=(d+3*Math.PI)%TAU-Math.PI;act.pa=a;
+    phase==='screws'?loosen(s,-d):tighten(s,d)}
+  else if(act.k==='pry'){act.p=clamp((e.clientY-act.y0)/150,0,1);setPry(act.p);if(squeak){squeak.g.gain.setTargetAtTime(act.p*.22,AC.currentTime,.03);squeak.f.frequency.setTargetAtTime(600+act.p*900,AC.currentTime,.05)}
+    if(Math.random()<act.p*.35)snd.grain();if(act.p>=1)pop()}
+  else if(act.k==='brush')moveBrush(e);
+  else if(act.k==='move'){const p=planeHit(e,13);if(p){MV.position.x=p.x;MV.position.z=p.z;MV.userData.ty=12}}
+});
+const endAct=e=>{if(!act)return;const a=act;act=null;
+  if(a.k==='screw'){driverAway(a.s)}
+  else if(a.k==='pry'){if(squeak){squeak.stop();squeak=null}if(phase==='pry'){tween(.25,k=>setPry(a.p*(1-eout(k))));if(a.p>.1)snd.wrong()}}
+  else if(a.k==='brush'){if(brushLoop){brushLoop.stop();brushLoop=null}BRUSH.visible=false}
+  else if(a.k==='move')dropMovement(a.from);
+  else if(a.k==='press'){if(squeak){squeak.stop();squeak=null}}};
+cv.addEventListener('pointerup',endAct);cv.addEventListener('pointercancel',endAct);
+
+/* ---------- screws ---------- */
+function driverTo(s){DRV.show=1;if(DRV.s!==s||DRV.y>40)DRV.y=24;DRV.s=s;DRV.ty=0}
+function driverAway(s){DRV.ty=26;DRV.hold=performance.now()}
+function loosen(s,q){
+  if(q<=0){s.wrong+=-q;if(s.wrong>.5){s.wrong=0;snd.wrong();s.ang-=.015}return}
+  if(!s.broke){s.strain+=q;s.ang+=q*.07;s.grain+=q;while(s.grain>.07){s.grain-=.07;snd.grain()}
+    if(s.strain>.6){s.broke=true;snd.crack();vib(20);s.ang+=.3;s.turn+=.3}placeScrew(s);return}
+  s.turn+=q;s.ang+=q;
+  while(s.turn>=s.next){snd.thread(s.turn/T);vib(4);s.next+=TAU/6}
+  if(s.turn>=T){s.turn=T;placeScrew(s);release(s);return}
+  placeScrew(s)}
+async function release(s){s.state='flying';act=null;RING.s=null;
+  // the magnetised driver lifts the screw out, carries it over the dish and lets go
+  DRV.s=s;DRV.ty=0;snd.pickup();const y0=s.g.position.y;
+  await tween(.22,k=>{s.g.position.y=y0+eout(k)*7});
+  scene.attach(s.g);s.g.rotation.set(0,s.ang,0);
+  const to=V(DISH.x+s.slot[0],DISH.y+2.1,DISH.z+s.slot[1]);
+  await fly(s.g,V(to.x,to.y+10,to.z),{d:.55,arcH:5});
+  DRV.s=null;DRV.ty=90;
+  const q0=s.g.quaternion.clone(),q1=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2-.2,s.slot[2],0));
+  await tween(.2,k=>{s.g.position.y=to.y+10*(1-k*k);s.g.quaternion.slerpQuaternions(q0,q1,k)});
+  snd.dish(5);vib(10);
+  // bounce in the dish
+  tween(.5,k=>{s.g.position.y=to.y+Math.abs(Math.sin(k*Math.PI*3))*(1-k)*1.4;s.g.rotation.y+=.02});
+  s.state='dish';
+  if(!left()){RING.s=null;await wait(.6);startPry()}else hint(`绕着螺丝逆时针画圈，把它拧下来（还剩 ${left()} 颗）`)}
+function tighten(s,q){
+  if(q<0){const back=Math.min(-q,T-s.turn);s.turn+=back;s.ang-=back;placeScrew(s);return}
+  const hard=s.turn<.9;const k=hard?.35:1;s.turn-=q*k;s.ang-=q*k;
+  while(s.turn<=s.next-TAU/6&&s.next>TAU/6){s.next-=TAU/6;snd.thread(s.turn/T*.6+.2);vib(4)}
+  if(hard&&Math.random()<q*3)snd.grain();
+  if(s.turn<=0){s.turn=0;placeScrew(s);s.state='in';snd.snug();vib(30);act=null;driverAway(s);RING.s=null;
+    if(!loose())setTimeout(closed,500);else hint(`顺时针画圈，把螺丝拧紧（还剩 ${loose()} 颗）`);return}
+  placeScrew(s)}
+
+/* ---------- case back ---------- */
+const PIV=V(0,9.6,-18.6);
+function setPry(p){const a=p*.05;LID.rotation.set(-a,0,0);LID.position.set(0,9.6-18.6*Math.sin(-a),-18.6+18.6*Math.cos(a));
+  KNIFE.rotation.x=-.42+p*.32}
+function startPry(){phase='pry';view('pry');KNIFE.visible=true;KNIFE.position.set(0,10.05,24);KNIFE.rotation.set(-.42,0,0);
+  tween(.5,k=>{KNIFE.position.z=lerp(24,18.4,eout(k))}).then(()=>snd.knifeIn());
+  hint('螺丝都下来了。按住屏幕往下拉，用刀撬开后盖')}
+async function pop(){if(phase!=='pry')return;phase='popping';act=null;if(squeak){squeak.stop();squeak=null}
+  snd.pop();vib(35);
+  fly(KNIFE,V(10,40,60),{d:.5,arcH:0}).then(()=>KNIFE.visible=false);
+  scene.attach(LID);
+  await fly(LID,V(LIDREST.x,1.31,LIDREST.z),{d:1.0,arcH:26,rot:new THREE.Euler(Math.PI,.6,0),e:eout});
+  snd.matDrop();vib(15);
+  await tween(.25,k=>{LID.position.y=1.31+Math.sin(k*Math.PI)*.8*(1-k)});
+  phase='clean';view('clean',1.3);hint('机芯上落满了灰。用刷子轻轻刷干净');DUST.base=dustAlpha();DUST.t=0}
+
+/* ---------- dust ---------- */
+const DUST={base:1,t:0,done:false},small=document.createElement('canvas');small.width=small.height=48;const sg=small.getContext('2d',{willReadFrequently:true});
+function dustAlpha(){sg.clearRect(0,0,48,48);sg.drawImage(dustT.canvas,0,0,48,48);const d=sg.getImageData(0,0,48,48).data;let a=0;for(let i=3;i<d.length;i+=4)a+=d[i];return a}
+function moveBrush(e){const y=7.85,p=planeHit(e,y);if(!p)return;BRUSH.position.copy(p);
+  const now=performance.now(),last=act.last;act.last=p.clone();const dt=Math.max(1,now-act.lt);act.lt=now;if(!last)return;
+  const dist=p.distanceTo(last),speed=dist/dt*1000;if(brushLoop){brushLoop.g.gain.setTargetAtTime(clamp(speed/90,0,1)*.32,AC.currentTime,.02);brushLoop.f.frequency.setTargetAtTime(2600+clamp(speed*20,0,2600),AC.currentTime,.03)}
+  const g=dustT.g;g.save();g.globalCompositeOperation='destination-out';const n=Math.ceil(dist/.3)+1,r=2.4/BR*DS;
+  let removed=0;
+  for(let i=0;i<=n;i++){const x=lerp(last.x,p.x,i/n),z=lerp(last.z,p.z,i/n);const[px,py]=pxOf(x,z,DS);
+    if(i===n){const a=g.getImageData(px|0,py|0,1,1).data[3];removed=a}
+    const q=g.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,'rgba(0,0,0,.55)');q.addColorStop(.6,'rgba(0,0,0,.25)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(px-r,py-r,2*r,2*r)}
+  g.restore();dustT.needsUpdate=true;
+  if(removed>20&&Math.hypot(p.x,p.z)<13)puff(p,p.clone().sub(last).normalize().multiplyScalar(20),Math.min(8,1+dist*3|0))}
+function dustCheck(dt){if(phase!=='clean'||DUST.done)return;DUST.t+=dt;if(DUST.t<.3)return;DUST.t=0;const left=dustAlpha()/DUST.base;
+  if(left<.14){DUST.done=true;finishClean()}}
+async function finishClean(){act=null;if(brushLoop){brushLoop.stop();brushLoop=null}BRUSH.visible=false;phase='alive';snd.air();
+  for(let k=0;k<60;k++)puff(V(rnd(-11,11),8,rnd(-11,11)),V(rnd(-1,1),0,rnd(-1,1)).multiplyScalar(25),1);
+  const m=dust.material;await tween(.8,k=>{m.opacity=1-k});dust.visible=false;
+  hint('');await wait(.5);
+  LIFE.on=true;   // a little shake and the balance catches
+  await wait(2.4);
+  phase='lift';view('back',1.2);hint('它走起来了！把机芯拿出来，放到右边的托座上')}
+
+/* ---------- movement in and out ---------- */
+async function dropMovement(from){const p=MV.position,inCase=Math.hypot(p.x,p.z)<16;
+  if(phase==='lift'){if(!inCase||Math.hypot(p.x-HOLDER.x,p.z-HOLDER.z)<30){await fly(MV,V(HOLDER.x,4.5,HOLDER.z),{d:.45,arcH:2});snd.plastic();vib(12);phase='choose';
+      hint('看够了吗？把它装回去',[['自己装回去',()=>{phase='insert';hint('把机芯放回表壳里')},'pri'],['一键装回',autoAssemble,'sec']])}
+    else{await fly(MV,V(0,0,0),{d:.35,arcH:1});snd.click()}}
+  else if(phase==='insert'){if(Math.hypot(p.x,p.z)<22){await fly(MV,V(0,0,0),{d:.4,arcH:1});snd.click();vib(15);phase='lid';hint('点一下后盖，把它盖上')}
+    else{await fly(MV,V(HOLDER.x,4.5,HOLDER.z),{d:.4,arcH:2});snd.plastic()}}}
+async function lidOn(){phase='lidfly';hint('');snd.whoosh();await fly(LID,V(0,13.2,0),{d:.8,arcH:14,rot:new THREE.Euler(0,0,0)});W.attach(LID);LIFE.muffle=false;
+  phase='press';hint('按住后盖不放，把它压下去')}
+function pressStep(dt){if(phase!=='press')return;const down=act&&act.k==='press';let y=LID.position.y;
+  y=down?y-dt*4.2:Math.min(13.2,y+dt*3);LID.position.y=y;if(squeak)squeak.g.gain.setTargetAtTime(y<10.6?.18:0,AC.currentTime,.03);
+  if(down&&y<10.6&&Math.random()<.3)snd.grain();
+  if(y<=9.6){LID.position.y=9.6;act=null;if(squeak){squeak.stop();squeak=null}snd.click(1);vib(40);LIFE.muffle=true;screwsIn()}}
+async function screwsIn(){phase='hop';hint('');for(const s of screws){s.turn=T;s.next=T;s.ang=rnd(0,TAU);const to=V(s.x,HEADY+T/TAU*PITCH,s.z);snd.pickup();
+    await fly(s.g,to,{d:.45,arcH:10,rot:new THREE.Euler(0,s.ang,0)});W.attach(s.g);placeScrew(s);s.state='loose';snd.thread(.9);await wait(.08)}
+  phase='tighten';RING.cw=true;view('screws',.9);hint('顺时针画圈，把 4 颗螺丝拧紧')}
+async function closed(){phase='closing';hint('');DRV.ty=90;await wait(.3);snd.whoosh();view('face',1.4);
+  const y0=W.position.y;await tween(1.1,k=>{const kk=ease(k);W.rotation.x=Math.PI*kk;W.position.y=lerp(y0,11.65,kk)+Math.sin(Math.PI*kk)*24});
+  snd.matDrop();vib(15);LIFE.muffle=true;
+  const sec=Math.round((performance.now()-started)/1000);$('#es').textContent=`用时 ${Math.floor(sec/60)} 分 ${sec%60} 秒`;
+  await wait(1.6);$('#end').classList.add('on');phase='done';hint(' ',[['再修一次',()=>location.reload(),'pri']]);$('#ht').style.display='none'}
+async function autoAssemble(){phase='auto';hint('');
+  await fly(MV,V(0,0,0),{d:.6,arcH:8});snd.click();vib(12);await wait(.25);
+  snd.whoosh();await fly(LID,V(0,9.6,0),{d:.75,arcH:14,rot:new THREE.Euler(0,0,0)});W.attach(LID);snd.click(1);vib(30);LIFE.muffle=true;await wait(.2);
+  for(const s of screws){s.turn=T;s.ang=rnd(0,TAU);await fly(s.g,V(s.x,HEADY+PITCH*TURNS,s.z),{d:.32,arcH:8,rot:new THREE.Euler(0,s.ang,0)});W.attach(s.g);placeScrew(s);snd.thread(.8);
+    let last=T;await tween(.42,k=>{s.turn=T*(1-k);s.ang-=.35;placeScrew(s);if(last-s.turn>TAU/6){last=s.turn;snd.thread(.4)}});s.turn=0;placeScrew(s);snd.snug();vib(20);s.state='in'}
+  await wait(.3);closed()}
+
+/* ---------- start ---------- */
+W.rotation.x=Math.PI;W.position.y=11.65;
+function begin(){started=performance.now();phase='flipping';hint('');snd.whoosh();view('back',1.4);
+  tween(1.1,k=>{const kk=ease(k);W.rotation.x=Math.PI*(1-kk);W.position.y=lerp(11.65,0,kk)+Math.sin(Math.PI*kk)*24}).then(()=>{snd.matDrop();vib(15);phase='screws';view('screws',.9);
+    RING.s=screws[3];hint('绕着螺丝逆时针画圈，把它拧下来（还剩 4 颗）')})}
+
+/* ================= frame loop ================= */
+let tPrev=performance.now(),time=0;
+function frame(now){const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;time+=dt;
+  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;if(w.t<0)continue;const k=clamp(w.t/w.d,0,1);w.fn(k);if(k>=1){tweens.splice(i,1);w.res()}}
+  if(CAM.k<1){CAM.k=Math.min(1,CAM.k+dt/CAM.d);const k=ease(CAM.k);CAM.p.lerpVectors(CAM.p0,CAM.p1,k);CAM.t.lerpVectors(CAM.t0,CAM.t1,k)}
+  cam.position.copy(CAM.p);cam.lookAt(CAM.t);
+  // screwdriver follows its screw, spins with it
+  if(DRV.show){if(DRV.s){DRV.s.g.getWorldPosition(DRV.anchor);DRV.spin.rotation.y=DRV.s.ang}DRV.y=lerp(DRV.y,DRV.ty,1-Math.exp(-dt*14));
+    DRV.o.position.set(DRV.anchor.x,DRV.anchor.y+.78+DRV.y,DRV.anchor.z);DRV.o.visible=DRV.y<75}
+  // a screw that is nearly out wobbles in its hole
+  for(const s of screws)if(s.state==='in'&&s.broke&&phase==='screws'){const k=clamp((s.turn-(T-TAU*.7))/(TAU*.7),0,1);s.g.rotation.z=Math.sin(time*9+s.i)*.035*k;s.g.rotation.x=Math.cos(time*7+s.i)*.03*k}
+  if(MV.userData.ty!=null&&act?.k==='move'){MV.position.y=lerp(MV.position.y,MV.userData.ty,1-Math.exp(-dt*10))}
+  pressStep(dt);dustCheck(dt);life(dt);
+  // dust motes
+  let any=false;for(let i=0;i<NP;i++){if(pLife[i]<=0)continue;any=true;pLife[i]-=dt;pVel[i*3+1]-=dt*6;for(let k=0;k<3;k++){pPos[i*3+k]+=pVel[i*3+k]*dt;pVel[i*3+k]*=.96}if(pLife[i]<=0)pPos[i*3+1]=-999}
+  if(any)motes.geometry.attributes.position.needsUpdate=true;
+  // rotation guide around the next screw
+  const showRing=(phase==='screws'||phase==='tighten')&&RING.s&&!act;RING.el.classList.toggle('on',!!showRing);RING.el.classList.toggle('cw',RING.cw);
+  if(showRing){const q=screwScreen(RING.s);RING.el.style.transform=`translate(${q.x}px,${q.y}px)`}
+  if((phase==='screws'||phase==='tighten')&&!act){const want=phase==='screws'?'in':'loose';if(!RING.s||RING.s.state!==want)RING.s=screws.find(s=>s.state===want)||null}
+  R.render(scene,cam);requestAnimationFrame(frame)}
+resize();CAM.p.copy(pose('face').p);CAM.t.copy(pose('face').t);
+requestAnimationFrame(frame);
+setTimeout(()=>{$('#load').classList.add('off');hint('这块旧表停了。翻过来，打开看看',[['翻过来',begin,'pri']])},350);
+window.__w={get phase(){return phase},get act(){return act},screws,screwScreen,MV,LID,HOLDER,cam,pose:()=>CAM.view};
+</script>
+</body>
+</html>

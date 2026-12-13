@@ -137,6 +137,7 @@ public/        展馆页面和资源（不需要构建，直接托管）
   bike/        自行车展馆
   gen/         发电机展馆
   sub/         潜水艇展馆
+  watch/       修一块旧表：拆、刷、装的手感验证小样（打开 /watch/）
   core/        各展馆共用的代码和样式
   vendor/three Three.js 0.170（MIT 许可证，见 vendor/three/LICENSE）
   voice/       配音：m 男声（云希），f 女声（晓晓）。每个页面一个 mp3 加一个 json 索引
